@@ -1,0 +1,356 @@
+/** Controladores de eventos da interface e submissão dos formulários. */
+import { SIZE, TEST_PREFIX } from '../config.js';
+import { go, loadView, refreshList } from './navigation.js';
+import { isOps, me } from './permissions.js';
+import { state } from './state.js';
+import { hidePrivate, readPrivate } from '../services/addresses.js';
+import { getRows, request, rpc } from '../services/api.js';
+import { acceptSession, clearSession, ensureToken, mfa, resetIdle } from '../services/auth.js';
+import { exportCsv, loadProfiles, lookupClients, readClient, saveEvent } from '../services/data.js';
+import { $ } from '../utils/formatters.js';
+import { render, renderLogin } from '../views/layout.js';
+
+export async function run(fn) {
+    if (state.busy)
+        return;
+    state.busy = true;
+    let disabled = [...document.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled)')];
+    disabled.forEach(b => b.disabled = true);
+    let strip = document.createElement('div');
+    strip.className = 'loading-strip';
+    document.body.append(strip);
+    try {
+        await fn();
+    }
+    catch (e) {
+        if (state.user) {
+            state.note = e.message;
+            render();
+        }
+        else {
+            state.loginMessage = e.message;
+            renderLogin();
+        }
+    }
+    finally {
+        state.busy = false;
+        if (!state.user)
+            renderLogin();
+        strip.remove();
+        disabled.forEach(b => b.disabled = false);
+    }
+}
+
+export function preserveDraft() {
+    let form = $('#dialog-form');
+    if (!form || !state.modal)
+        return;
+    state.modal.description = form.elements.description?.value || '';
+    state.modal.supervisor = form.elements.supervisor?.value || '';
+    state.modal.selected = form.elements.client?.value || '';
+    state.modal.search = $('#lookup')?.value || '';
+}
+
+function handleClick(e) {
+    let b = e.target.closest('[data-action]');
+    if (!b || state.busy || !state.user || b.disabled)
+        return;
+    let [a, x, y] = b.dataset.action.split(':');
+    if (!isOps() && ['new', 'edit', 'close', 'status', 'lookup', 'archive-client', 'archive-record', 'client', 'csv', 'print', 'benchmark'].includes(a))
+        return;
+    if (a === 'menu') {
+        state.menu = !state.menu;
+        render();
+        return;
+    }
+    if (a === 'cancel') {
+        state.modal = null;
+        render();
+        return;
+    }
+    if (a === 'print') {
+        state.modal = null;
+        render();
+        window.print();
+        return;
+    }
+    run(async () => {
+        if (a === 'mfa') {
+            await mfa();
+            if (state.detail) {
+                await loadView();
+                render();
+            }
+        }
+        else if (a === 'go')
+            await go(x);
+        else if (a === 'filter')
+            await go(x, '', y);
+        else if (a === 'record') {
+            let r = state.data.records.find(r => r.id === x);
+            if (r) {
+                let previous = state.page === r.kind && !state.detail ? { query: state.query, supervisor: state.supervisor, from: state.from, to: state.to, status: state.status, city: state.city, cityUF: state.cityUF, cityExact: state.cityExact, offset: state.offsets.records } : null;
+                await go(r.kind, x);
+                state.recordReturn = previous;
+            }
+        }
+        else if (a === 'back-record')
+            await go(x, '', '', state.recordReturn);
+        else if (a === 'nearby') {
+            let c = state.clientMap.get(x);
+            if (c?.city)
+                await go(state.page, '', 'aberto', { query: '', supervisor: '', from: '', to: '', status: 'aberto', city: c.city, cityUF: c.state || '', cityExact: true, offset: 0 });
+        }
+        else if (a === 'client')
+            await go('clientes', x);
+        else if (a === 'new' || a === 'edit' || a === 'close') {
+            state.modal = { kind: a === 'edit' ? 'client' : a === 'close' ? 'close' : x, id: a === 'new' ? y : x };
+            if (a === 'edit') {
+                try {
+                    await readClient(x);
+                    state.modal.privateFields = await readPrivate(x, 'edicao');
+                }
+                catch (e) {
+                    state.modal = null;
+                    throw e;
+                }
+            }
+            if (a === 'new' && x !== 'client')
+                await lookupClients('', y || '');
+            render();
+        }
+        else if (a === 'archive-client' || a === 'archive-record') {
+            let reason = prompt('Informe a justificativa da remoção. O histórico será preservado.');
+            if (!reason?.trim())
+                return;
+            await rpc(a === 'archive-client' ? 'go43_archive_client' : 'go43_archive_record', { p_id: x, p_reason: reason.trim() });
+            state.summaryCache = null;
+            await go(a === 'archive-client' ? 'clientes' : state.page);
+            state.note = 'Registro arquivado. Histórico preservado.';
+            render();
+        }
+        else if (a === 'lookup') {
+            preserveDraft();
+            await lookupClients(state.modal.search, state.modal.selected);
+            render();
+        }
+        else if (a === 'clear')
+            await go(state.page);
+        else if (a === 'search') {
+            state.offsets = { clients: 0, records: 0, events: 0 };
+            await loadView();
+            render();
+        }
+        else if (a === 'refresh') {
+            hidePrivate();
+            state.summaryCache = null;
+            await loadView();
+            render();
+        }
+        else if (a === 'logout') {
+            try {
+                await request('/auth/v1/logout', { method: 'POST' });
+            }
+            finally {
+                clearSession();
+                renderLogin();
+            }
+        }
+        else if (a === 'prev' || a === 'next') {
+            if (a === 'next' && !state.more[x])
+                return;
+            state.offsets[x] = Math.max(0, state.offsets[x] + (a === 'next' ? SIZE : -SIZE));
+            await refreshList(x);
+        }
+        else if (a === 'status') {
+            let r = state.data.records.find(r => r.id === x);
+            if (!r || r.status === 'concluido')
+                return;
+            await saveEvent(x, 'status', '', r.status === 'pendente' ? 'em_andamento' : 'pendente');
+            state.note = 'Status atualizado.';
+            render();
+        }
+        else if (a === 'benchmark') {
+            await ensureToken();
+            let samples = [];
+            for (let i = 0; i < 10; i++) {
+                let t = performance.now();
+                await getRows('records', { select: 'id,status', order: 'id', limit: 25 });
+                samples.push(performance.now() - t);
+            }
+            samples.sort((a, b) => a - b);
+            state.bench = '10 consultas sequenciais (até 25 linhas): média ' + Math.round(samples.reduce((a, b) => a + b, 0) / 10) + ' ms · mediana ' + Math.round((samples[4] + samples[5]) / 2) + ' ms · máximo ' + Math.round(samples[9]) + ' ms. Inclui internet e API; não é teste de concorrência.';
+            render();
+        }
+        else if (a === 'csv')
+            await exportCsv();
+    });
+}
+
+export function updateFilters() {
+    state.offsets = { clients: 0, records: 0, events: 0 };
+    return run(async () => {
+        await loadView();
+        render();
+    });
+}
+
+function handleChange(e) {
+    if (state.busy || !state.user)
+        return;
+    let k = e.target.id, v = e.target.value;
+    if (k === 'modal-client') {
+        preserveDraft();
+        state.modal.supervisor = '';
+        render();
+        return;
+    }
+    if (k === 'query') {
+        state.query = v;
+        return;
+    }
+    if (k === 'city') {
+        state.city = v;
+        state.cityExact = false;
+        return;
+    }
+    if (k === 'cityUF') {
+        state.cityUF = v;
+        return;
+    }
+    if (k === 'status')
+        state.status = v;
+    else if (k === 'supervisor')
+        state.supervisor = v;
+    else if (k === 'from')
+        state.from = v;
+    else if (k === 'to')
+        state.to = v;
+    else if (k === 'type')
+        state.type = v;
+    else if (k === 'actor')
+        state.actor = v;
+    else
+        return;
+    clearTimeout(state.debounce);
+    updateFilters();
+}
+
+function handleInput(e) {
+    if (!state.user)
+        return;
+    if (e.target.id === 'query')
+        state.query = e.target.value;
+    if (e.target.id === 'city') {
+        state.city = e.target.value;
+        state.cityExact = false;
+    }
+    if (e.target.id === 'cityUF')
+        state.cityUF = e.target.value;
+}
+
+function handleKeydown(e) {
+    if (['query', 'city', 'cityUF'].includes(e.target.id) && e.key === 'Enter') {
+        e.preventDefault();
+        if (!state.busy && state.user)
+            updateFilters();
+    }
+    if (e.target.id === 'lookup' && e.key === 'Enter') {
+        e.preventDefault();
+        if (!state.busy && state.user)
+            run(async () => {
+                preserveDraft();
+                await lookupClients(state.modal.search, state.modal.selected);
+                render();
+            });
+    }
+}
+
+function handleSubmit(e) {
+    e.preventDefault();
+    if (state.busy)
+        return;
+    let f = Object.fromEntries(new FormData(e.target)), id = e.target.getAttribute('id');
+    if (id === 'login') {
+        run(async () => {
+            state.loginMessage = '';
+            try {
+                let { out } = await request('/auth/v1/token?grant_type=password', { method: 'POST', auth: false, body: { email: f.email, password: f.password } });
+                acceptSession(out);
+                await ensureToken();
+                await loadProfiles();
+                await go('dashboard');
+                resetIdle();
+            }
+            catch (e) {
+                clearSession();
+                throw e;
+            }
+        });
+        return;
+    }
+    if (!state.user || !isOps())
+        return;
+    run(async () => {
+        if (id === 'observation') {
+            if (!f.body.trim())
+                throw Error('Informe uma observação.');
+            await saveEvent(f.id, 'observacao', f.body.trim());
+            state.note = 'Observação registrada.';
+            render();
+            return;
+        }
+        if (!state.modal)
+            return;
+        if (state.modal.kind === 'client') {
+            state.summaryCache = null;
+            if (me().role !== 'operacional')
+                throw Error('Sem permissão.');
+            if (state.modal.id && !state.clientMap.get(state.modal.id)?.name.startsWith(TEST_PREFIX))
+                throw Error('Edite apenas clientes de teste.');
+            let body = Object.fromEntries(['name', 'phone', 'email', 'cep', 'street', 'number', 'complement', 'district', 'city', 'state'].map(k => [k, String(f[k] || '').trim()]));
+            if (!body.name.startsWith(TEST_PREFIX))
+                body.name = TEST_PREFIX + body.name;
+            body.email = body.email || null;
+            body.complement = body.complement || null;
+            body.state = body.state.toUpperCase();
+            await ensureToken();
+            let { out } = await request('/rest/v1/clients?select=id' + (state.modal.id ? '&id=eq.' + encodeURIComponent(state.modal.id) : ''), { method: state.modal.id ? 'PATCH' : 'POST', body, headers: { Prefer: 'return=representation' } });
+            let cid = out?.[0]?.id || state.modal.id;
+            if (!cid)
+                throw Error('Não foi possível confirmar o cadastro.');
+            await go('clientes', cid);
+            state.note = 'Cliente salvo. Escolha o supervisor ao criar o atendimento.';
+        }
+        else if (state.modal.kind === 'close') {
+            if (!f.reason.trim())
+                throw Error('Justificativa obrigatória.');
+            await saveEvent(state.modal.id, 'baixa', f.reason.trim());
+            state.note = 'Baixa registrada. Publicação original preservada.';
+        }
+        else {
+            let c = state.modal.choices?.find(c => c.id === f.client);
+            if (!c?.name.startsWith(TEST_PREFIX))
+                throw Error('Use apenas clientes de teste.');
+            if (!state.data.people.some(p => p.id === f.supervisor && p.active && p.role === 'supervisor'))
+                throw Error('Selecione um supervisor ativo.');
+            if (!f.description.trim())
+                throw Error('Informe a descrição.');
+            state.summaryCache = null;
+            let kind = state.modal.kind, r = await rpc('create_record', { p_client: f.client, p_supervisor: f.supervisor, p_kind: kind, p_description: f.description.trim() });
+            await go(kind, r);
+            state.note = 'Registro criado.';
+        }
+        state.modal = null;
+        render();
+    });
+}
+
+/** Registra os eventos uma única vez no ponto de entrada. */
+export function registerActions(root = $('#root')) {
+    root.addEventListener('click', handleClick);
+    root.addEventListener('change', handleChange);
+    root.addEventListener('input', handleInput);
+    root.addEventListener('keydown', handleKeydown);
+    root.addEventListener('submit', handleSubmit);
+}

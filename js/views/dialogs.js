@@ -1,0 +1,25 @@
+/** Formulários modais. */
+import { me } from '../core/permissions.js';
+import { state } from '../core/state.js';
+import { esc, kinds } from '../utils/formatters.js';
+import { btn, field, options } from './components.js';
+
+export function dialogHtml() {
+    if (!state.modal)
+        return '';
+    let inner = '', title = '';
+    if (state.modal.kind === 'client') {
+        let c = { ...state.clientMap.get(state.modal.id), ...state.modal.privateFields };
+        title = state.modal.id ? 'Editar cliente' : 'Cadastrar cliente';
+        inner = `<div class="formgrid">${[['name', 'Nome completo', true], ['phone', 'Telefone', true], ['email', 'E-mail', false], ['cep', 'CEP', true], ['street', 'Rua ou avenida', true], ['number', 'Número', true], ['complement', 'Complemento', false], ['district', 'Bairro', true], ['city', 'Cidade', true], ['state', 'UF', true]].map(([k, l, req]) => field(l + (req ? ' *' : ''), `<input name="${k}" ${req ? 'required' : ''} type="${k === 'email' ? 'email' : 'text'}" value="${esc(c[k] || '')}">`, k === 'name' || k === 'street')).join('')}<p class="muted wide">O supervisor será escolhido ao registrar cada atendimento.</p></div>`;
+    }
+    else if (state.modal.kind === 'close') {
+        title = 'Confirmar baixa';
+        inner = '<p class="subtitle" style="margin-bottom:15px">A justificativa é obrigatória. A publicação original e todos os eventos anteriores serão preservados.</p>' + field('Justificativa da conclusão *', '<textarea name="reason" required placeholder="Informe o motivo da baixa…"></textarea>');
+    }
+    else {
+        title = 'Novo ' + kinds[state.modal.kind].toLowerCase();
+        inner = `<div class="lookup">${field('Localizar cliente fictício', `<input id="lookup" value="${esc(state.modal.search || '')}" placeholder="Nome ou telefone">`)}${btn('Buscar', 'lookup')}</div><p class="muted">Até 25 clientes por busca. Digite parte do nome ou telefone.</p><div class="formgrid">${field('Cliente *', `<select required name="client" id="modal-client">${options([['', 'Selecione'], ...(state.modal.choices || []).map(c => [c.id, c.name])], state.modal.selected || '')}</select>`, true)}${field('Supervisor *', `<select required name="supervisor">${options([['', 'Selecione'], ...state.data.people.filter(p => p.role === 'supervisor' && p.active).map(p => [p.id, p.name])], state.modal.supervisor || (me().role === 'supervisor' ? state.user : ''))}</select>`, true)}${field('Descrição *', `<textarea required name="description" placeholder="Descreva o registro…">${esc(state.modal.description || '')}</textarea>`, true)}</div><p class="muted">Autor, data e status são registrados no banco.</p>`;
+    }
+    return `<div class="overlay"><section class="modal" role="dialog" aria-modal="true"><div class="heading"><h2>${title}</h2>${btn('×', 'cancel')}</div><form id="dialog-form">${inner}<div class="btns" style="margin-top:20px;justify-content:flex-end">${btn('Cancelar', 'cancel')}<button class="btn primary" type="submit">${state.modal.kind === 'close' ? 'Confirmar baixa' : 'Salvar'}</button></div></form></section></div>`;
+}

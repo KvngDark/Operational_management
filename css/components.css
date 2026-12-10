@@ -1,0 +1,119 @@
+/* Ajustes finais de componentes e privacidade. */
+
+/* Final layout adjustments */
+
+.mobilemenu svg {
+    width: 20px;
+    height: 20px;
+    flex: none;
+}
+
+.avatar {
+    flex: none;
+}
+
+.userbox>div:not(.notification) {
+    white-space: nowrap;
+}
+
+.userbox select.control {
+    width: 150px;
+    flex: none;
+}
+
+.metric strong {
+    color: var(--ink);
+}
+
+.sidebarfoot .navbtn {
+    white-space: normal;
+}
+
+.topbar .mobilemenu {
+    padding: 8px 10px;
+}
+
+.topbar .userbox {
+    min-width: 0;
+}
+
+@media (max-width:760px) {
+    .userbox select.control {
+        width: 120px;
+    }
+    .userbox>div:not(.notification) {
+        max-width: 95px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .userbox strong {
+        white-space: nowrap;
+    }
+    .bottomnav button:focus-visible {
+        outline: 2px solid #3659e3;
+        outline-offset: -2px;
+    }
+}
+
+.pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 18px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+}
+
+.pager .btns {
+    gap: 8px;
+}
+
+.loading-strip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 1000;
+    background: linear-gradient(90deg,#3659e3,#a6b6ff,#3659e3);
+    background-size: 200% 100%;
+    animation: loadmove 1.2s linear infinite;
+}
+
+@keyframes loadmove {
+    to {
+        background-position: 200% 0;
+    }
+}
+
+.lookup {
+    display: flex;
+    gap: 8px;
+    align-items: end;
+}
+
+.lookup .field {
+    flex: 1;
+}
+
+.lookup .btn {
+    white-space: nowrap;
+}
+
+.perf-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: #3659e3;
+}
+
+.field input:disabled {
+    opacity: .65;
+}
+
+@media print {
+    .private-address,.overlay {
+        display: none !important;
+    }
+}

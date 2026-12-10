@@ -1,0 +1,45 @@
+/** Transporte HTTP e chamadas RPC autenticadas. */
+import { PUBLIC_KEY, REQUEST_TIMEOUT_MS, SIZE, URL_DB } from '../config.js';
+import { state } from '../core/state.js';
+import { ensureToken } from './auth.js';
+
+export async function request(path, { method = 'GET', body, headers = {}, auth = true } = {}) {
+    const h = { apikey: PUBLIC_KEY, 'Content-Type': 'application/json', ...headers };
+    if (auth && state.session)
+        h.Authorization = 'Bearer ' + state.session.access_token;
+    state.calls++;
+    let res, controller = new AbortController(), timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    try {
+        res = await fetch(URL_DB + path, { method, headers: h, redirect: 'error', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: controller.signal, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+    }
+    catch (e) {
+        throw Error(method === 'GET' ? 'Consulta indisponível. Verifique internet e tente atualizar.' : 'Resposta não confirmada. Atualize e confira antes de repetir a ação.');
+    }
+    finally {
+        clearTimeout(timer);
+    }
+    let text = await res.text(), out;
+    try {
+        out = JSON.parse(text);
+    }
+    catch {
+        out = text;
+    }
+    if (!res.ok)
+        throw Error(out?.message || out?.msg || out?.error_description || out?.error || ('HTTP ' + res.status));
+    return { out, res };
+}
+
+export async function rpc(name, body) {
+    await ensureToken();
+    return (await request('/rest/v1/rpc/' + name, { method: 'POST', body })).out;
+}
+
+export async function getRows(table, params) {
+    let { out } = await request('/rest/v1/' + table + '?' + new URLSearchParams(params));
+    if (!Array.isArray(out))
+        throw Error('Resposta inesperada de ' + table);
+    return out;
+}
+
+export const pageRows = (table, params, offset = 0, size = SIZE) => getRows(table, { ...params, limit: size + 1, offset });

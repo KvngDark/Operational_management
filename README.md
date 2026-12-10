@@ -1,9 +1,65 @@
-# Gestão Operacional 4.3
+# Gestão Operacional 5.0
 
-Interface HTML/CSS/JS responsiva conectada ao Supabase. O perfil operacional administra os clientes, atendimentos e ocorrências; o supervisor consulta somente atendimentos atribuídos ao seu próprio usuário, com endereço e histórico. A busca por cidade e UF continua disponível. O login mantém a mensagem de encerramento após 15 minutos de inatividade.
+Aplicação web responsiva para gestão de clientes, atendimentos e ocorrências. A versão 5.0 reorganiza o front-end da versão 4.3 em módulos JavaScript, CSS e documentação, mantendo as regras de negócio e a integração com o Supabase.
+
+## Funcionalidades
+
+- Operacional: cadastro e edição de clientes, criação de atendimentos e ocorrências, arquivamento com justificativa, observações, status, baixas e relatórios.
+- Supervisor: consulta apenas aos atendimentos atribuídos à sua conta, conforme as permissões do Supabase.
+- Pesquisa por cidade e UF, filtros, paginação de 25 itens e atalho para chamados em aberto na mesma cidade.
+- Sessão em memória, encerramento após 15 minutos de inatividade e consulta autorizada de endereços.
+
+## Estrutura
+
+```text
+index.html             # Documento inicial e política CSP
+css/                   # Estilos base, tema responsivo e componentes
+js/app.js              # Inicialização da aplicação
+js/config.js           # Configuração pública e constantes
+js/core/               # Estado, permissões, navegação e ações
+js/services/           # API, autenticação, consultas e dados
+js/views/              # Telas e componentes HTML
+js/utils/              # Formatação e escape de HTML
+tests/                 # Testes automatizados sem rede
+docs/                  # Arquitetura, manutenção e segurança
+CHANGELOG.md           # Histórico da refatoração
+```
+
+## Executar localmente
+
+Não há build nem dependências de runtime. Como o JavaScript utiliza ES Modules, abra o site através de um servidor HTTP, não por duplo clique no HTML (`file://`).
+
+No Windows, dentro da pasta do projeto, com Python instalado:
+
+```cmd
+py -m http.server 8000 --bind 127.0.0.1
+```
+
+Acesse `http://localhost:8000`. Se o comando `py` não existir, use `python` no lugar. O login depende de conexão com o Supabase e de uma conta de homologação válida.
+
+## Testes
+
+Com Node.js 22 ou superior:
+
+```cmd
+npm test
+```
+
+Não é necessário `npm install`. Os testes usam a biblioteca nativa do Node e respostas simuladas da API; não consultam nem modificam o Supabase.
 
 ## Publicação
-O repositório do site precisa somente de `index.html` e `README.md`. GitHub Pages: branch main, raiz, Enforce HTTPS. O Supabase deve ser previamente atualizado pelo administrador. Não inclua migrações SQL, credenciais secretas ou dados pessoais no repositório público.
 
-## Homologação
-Versão de testes: preserva as restrições de cadastro/edição de dados fictícios com prefixo [TESTE GO] existentes no front-end. Use somente dados fictícios. A sessão continua em memória. Não foi validada em banco remoto.
+O GitHub Pages deve apontar para a branch `main`, pasta `/ (root)`, com HTTPS obrigatório. Envie todos os arquivos do front-end e documentação; `index.html` não funciona isoladamente. Não há SQL nesta distribuição. O projeto pressupõe que o banco já recebeu as migrações até a versão 4.3.
+
+## Documentação
+
+- [Arquitetura](docs/ARCHITECTURE.md)
+- [Manual de manutenção](docs/MAINTENANCE.md)
+- [Segurança e homologação](docs/SECURITY.md)
+- [Histórico de versões](CHANGELOG.md)
+
+## Situação
+
+Versão de homologação. Foram preservadas as restrições de dados fictícios com prefixo `[TESTE GO]`, inclusive nas operações de cadastro e alteração. A refatoração não habilita uso de dados reais. Não publique chaves secretas, senhas, exportações do banco, migrações SQL privadas ou dados de clientes.
+
+A validação local de sintaxe e os testes automatizados com API simulada passaram. A execução completa em navegador ficou bloqueada pelas restrições do ambiente de validação, e a integração com o Supabase remoto não foi testada nesta entrega.
