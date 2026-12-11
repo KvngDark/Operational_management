@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { state } from '../js/core/state.js';
-import { isOps, allowedPage } from '../js/core/permissions.js';
+import { isOps, allowedPage, canReturnPending } from '../js/core/permissions.js';
 import { esc } from '../js/utils/formatters.js';
 import { recordParams, eventParams, dayStart, dayEnd, searchValue } from '../js/services/queries.js';
 import { acceptSession, clearSession } from '../js/services/auth.js';
-import { loadProfiles, paged, saveEvent } from '../js/services/data.js';
+import { loadProfiles, paged, saveEvent, returnPending } from '../js/services/data.js';
 import { go } from '../js/core/navigation.js';
 import { renderLogin } from '../js/views/layout.js';
 import { registerActions } from '../js/core/actions.js';
@@ -37,7 +37,14 @@ globalThis.fetch = async (url, options) => {
   else if (u.pathname.endsWith('/records')) data = u.searchParams.get('kind') === 'eq.ocorrencia' ? [] : [record];
   else if (u.pathname.endsWith('/clients')) data = [client];
   else if (u.pathname.endsWith('/record_events')) data = events;
-  else if (u.pathname.endsWith('/add_record_event')) {
+  else if (u.pathname.endsWith('/go51_return_pending')) {
+    const body = JSON.parse(options.body);
+    assert.equal(body.p_record, 'r1');
+    assert.equal(record.status, 'em_andamento');
+    record.status = 'pendente';
+    events.unshift({ id: 'e2', record_id: 'r1', actor_id: 'sup', actor_name: 'Supervisor fictício', actor_role: 'supervisor', event_type: 'status', body: body.p_reason, old_status: 'em_andamento', new_status: 'pendente', created_at: record.created_at });
+    data = null;
+  } else if (u.pathname.endsWith('/add_record_event')) {
     const body = JSON.parse(options.body);
     events.push({ id: 'e1', record_id: 'r1', actor_id: 'op', actor_name: 'Operacional fictício', actor_role: 'operacional', event_type: body.p_action, body: body.p_body, created_at: record.created_at });
     data = {};
@@ -113,7 +120,7 @@ test('Operacional: painel, lista, filtro, histórico, observação e ficha', asy
   assert.match(root.innerHTML, /Contas cadastradas/);
 });
 
-test('Supervisor: apenas painel/atendimentos, consulta de endereço e sem ações de escrita', async () => {
+test('Supervisor: apenas painel/atendimentos, consulta de endereço e sem ações de escrita em registro pendente', async () => {
   await signIn('sup');
   assert.equal(isOps(), false);
   assert.equal(allowedPage('clientes'), false);
@@ -127,8 +134,74 @@ test('Supervisor: apenas painel/atendimentos, consulta de endereço e sem açõe
   assert.match(root.innerHTML, /Descrição fictícia/);
   assert.doesNotMatch(root.innerHTML, /Adicionar observação|archive-record:r1|close:r1/);
   assert.match(root.innerHTML, /nearby:c1/);
+  assert.doesNotMatch(root.innerHTML, /return-pending:r1/);
   clearSession();
   assert.equal(state.privateAddress, null);
   assert.equal(state.session, null);
   assert.equal(state.clientMap.size, 0);
+});
+
+
+test('Permissão da pendência: somente supervisor ativo, atendimento próprio em andamento', async () => {
+  await signIn('sup');
+  const own = { id: 'r1', supervisor: 'sup', status: 'em_andamento', kind: 'atendimento' };
+  assert.equal(canReturnPending(own), true);
+  for (const change of [{supervisor:'outro'}, {status:'pendente'}, {status:'concluido'}, {kind:'ocorrencia'}]) {
+    assert.equal(canReturnPending({...own, ...change}), false);
+  }
+  state.data.people.find(p => p.id === 'sup').active = false;
+  assert.equal(canReturnPending(own), false);
+  state.data.people.find(p => p.id === 'sup').active = true;
+  await signIn('op');
+  assert.equal(canReturnPending(own), false);
+  clearSession();
+});
+
+test('Supervisor: modal de pendência, motivo obrigatório, RPC específica, histórico e prevenção de repetição', async () => {
+  record.status = 'em_andamento';
+  await signIn('sup');
+  await go('atendimento', 'r1');
+  assert.match(root.innerHTML, /return-pending:r1/);
+  assert.doesNotMatch(root.innerHTML, /Adicionar observação|archive-record:r1|close:r1|data-action="status:r1"/);
+  const click = action => root.listeners.click({target:{closest:()=>({dataset:{action}})}});
+  const settled = async () => { while (state.busy) await new Promise(resolve => setImmediate(resolve)); };
+  click('return-pending:r1');
+  await settled();
+  assert.match(root.innerHTML, /Motivo da pendência/);
+  assert.match(root.innerHTML, /maxlength="2000"/);
+  click('cancel');
+  assert.equal(state.modal, null);
+  click('return-pending:r1');
+  await settled();
+  const countRpc = () => calls.filter(c => c.path.endsWith('/go51_return_pending')).length;
+  const before = countRpc();
+  const realFormData = globalThis.FormData;
+  globalThis.FormData = class { constructor(target) { return Object.entries(target.fields); } };
+  try {
+    const submit = reason => root.listeners.submit({preventDefault(){},target:{getAttribute:()=> 'dialog-form', fields:{reason}}});
+    submit('   ');
+    await settled();
+    assert.equal(countRpc(), before);
+    assert.match(root.innerHTML, /Informe o motivo da pendência/);
+    await assert.rejects(returnPending('r1', 'x'.repeat(2001)), /motivo da pendência/);
+    state.data.records[0].supervisor = 'outro';
+    await assert.rejects(returnPending('r1', 'Cliente ausente'), /Sem permissão/);
+    state.data.records[0].supervisor = 'sup';
+    assert.equal(countRpc(), before);
+    submit('  Cliente ausente <teste>  ');
+    await settled();
+    assert.equal(countRpc(), before+1);
+    assert.equal(state.modal, null);
+    assert.equal(state.data.records[0].status, 'pendente');
+    assert.equal(state.data.records[0].description, 'Descrição fictícia');
+    assert.match(root.innerHTML, /Cliente ausente &lt;teste&gt;/);
+    assert.match(root.innerHTML, /Motivo da pendência/);
+    assert.doesNotMatch(root.innerHTML, /return-pending:r1/);
+    await assert.rejects(returnPending('r1', 'Duplicação'), /Sem permissão/);
+    assert.equal(countRpc(), before+1);
+    await signIn('op');
+    await go('atendimento', 'r1');
+    assert.match(root.innerHTML, /Cliente ausente &lt;teste&gt;/);
+    assert.match(root.innerHTML, /Supervisor fictício/);
+  } finally { globalThis.FormData = realFormData; clearSession(); }
 });

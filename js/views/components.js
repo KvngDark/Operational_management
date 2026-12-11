@@ -30,7 +30,7 @@ export function pager(key, items, has) {
 }
 
 export function timeline(es) {
-    return es.length ? `<ol class="timeline">${es.slice(0, 100).map(e => `<li class="event"><h3>${labels[e.type]}</h3><div class="muted">${esc(e.actorName || name(e.author))} · ${esc(e.actorRole || state.data.people.find(p => p.id === e.author)?.role)} · ${date(e.at)}</div><p>${esc(e.body)}</p>${e.old ? pill(e.old) + ' → ' + pill(e.next) : ''}</li>`).join('')}</ol>` : empty();
+    return es.length ? `<ol class="timeline">${es.slice(0, 100).map(e => `<li class="event"><h3>${e.type === 'status' && e.actorRole === 'supervisor' && e.old === 'em_andamento' && e.next === 'pendente' ? 'Motivo da pendência' : labels[e.type]}</h3><div class="muted">${esc(e.actorName || name(e.author))} · ${esc(e.actorRole || state.data.people.find(p => p.id === e.author)?.role)} · ${date(e.at)}</div><p>${esc(e.body)}</p>${e.old ? pill(e.old) + ' → ' + pill(e.next) : ''}</li>`).join('')}</ol>` : empty();
 }
 
 export function metric(l, v, i, c, action) {

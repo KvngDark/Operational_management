@@ -1,7 +1,7 @@
 /** Consultas, transformação de dados, relatórios e operações de registros. */
 import { SIZE, SUMMARY_TTL, TEST_PREFIX } from '../config.js';
 import { markTiming } from '../core/navigation.js';
-import { name } from '../core/permissions.js';
+import { canReturnPending, name } from '../core/permissions.js';
 import { state } from '../core/state.js';
 import { getRows, pageRows, rpc } from './api.js';
 import { ensureToken } from './auth.js';
@@ -92,6 +92,26 @@ export async function saveEvent(id, action, body = '', newStatus = null) {
     if (!state.clientMap.get(r?.client)?.name.startsWith(TEST_PREFIX))
         throw Error('Altere somente registros de clientes de teste.');
     await rpc('add_record_event', { p_record: id, p_action: action, p_body: body, p_status: newStatus });
+    await refreshRecordEvents(id);
+}
+
+/** Registra a pendência por uma RPC restrita, sem abrir a RPC genérica ao supervisor. */
+export async function returnPending(id, reason) {
+    const record = state.data.records.find(r => r.id === id);
+    if (!canReturnPending(record))
+        throw Error('Sem permissão para retornar este atendimento à pendência.');
+    const body = String(reason ?? '').trim();
+    if (!body || body.length > 2000)
+        throw Error('Informe o motivo da pendência (até 2000 caracteres).');
+    if (!state.clientMap.get(record.client)?.name.startsWith(TEST_PREFIX))
+        throw Error('Altere somente registros de clientes de teste.');
+    await rpc('go51_return_pending', { p_record: id, p_reason: body });
+    state.summaryCache = null;
+    state.offsets.events = 0;
+    await refreshRecordEvents(id);
+}
+
+async function refreshRecordEvents(id) {
     let t = performance.now(), n = state.calls;
     let [fresh, raw] = await Promise.all([readRecord(id), pageRows('record_events', eventParams(id), state.offsets.events)]);
     fresh.events = paged(raw, 'events', mapEvent);

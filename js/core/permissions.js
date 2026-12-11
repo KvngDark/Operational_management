@@ -15,4 +15,9 @@ export const allEvents = () => visibleRecords().flatMap(r => r.events.map(e => (
 
 export const isOps = () => me()?.role === 'operacional';
 
+/** Exceção de escrita: somente um atendimento próprio em andamento. O banco revalida. */
+export const canReturnPending = record => me()?.role === 'supervisor' && me()?.active === true
+    && !!record && record.kind === 'atendimento' && record.supervisor === state.user
+    && record.status === 'em_andamento';
+
 export const allowedPage = p => isOps() || ['dashboard', 'atendimento'].includes(p);

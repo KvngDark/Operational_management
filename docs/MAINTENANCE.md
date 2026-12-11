@@ -19,7 +19,7 @@
 1. Crie uma branch de desenvolvimento: `git switch -c feature/nome-da-alteracao`.
 2. Use um banco de homologação com dados fictícios e usuários distintos.
 3. Execute `npm test` e adicione novos testes para cada alteração funcional.
-4. Teste em navegador desktop e mobile: login, navegação, filtros, paginação, cadastro, edição, observações, baixa, arquivamento e logout. Verifique as restrições também por acesso direto à API com uma conta supervisor.
+4. Teste em navegador desktop e mobile: login, navegação, filtros, paginação, cadastro, edição, observações, retorno de supervisor para pendente com motivo, baixa, arquivamento e logout. Verifique as restrições também por acesso direto à API com uma conta supervisor.
 5. Revise as mudanças com `git diff`, certifique-se de que não existem segredos ou dados de clientes no commit e atualize `CHANGELOG.md`.
 6. Faça revisão e merge na `main` somente após aprovação. GitHub Pages publica a `main`.
 
@@ -37,7 +37,7 @@ Após extrair e validar:
 ```cmd
 git add index.html README.md CHANGELOG.md .gitignore package.json css js docs tests
 git diff --cached --stat
-git commit -m "Release 5.0 - Refatoracao modular"
+git commit -m "Release 5.1 - Motivo da pendencia"
 git push origin main
 ```
 

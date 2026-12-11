@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 5.1.0 — Motivo da pendência
+
+- Supervisor pode retornar somente seus próprios atendimentos em andamento para pendente.
+- Motivo obrigatório, até 2000 caracteres; o evento de status conserva autor, motivo, data e estados anterior e novo.
+- RPC específica com autorização no banco, bloqueio de linha e atualização atômica do histórico.
+- As demais permissões permanecem inalteradas. Requer a migração privada 14, após 13A–13D.
+
 ## 5.0.0 — Refatoração modular
 
 - Separação do HTML, CSS e JavaScript em módulos com importações explícitas.

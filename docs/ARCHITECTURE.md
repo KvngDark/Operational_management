@@ -1,6 +1,6 @@
 # Arquitetura do front-end
 
-A versão 5.0 utiliza JavaScript nativo com ES Modules. Não há React, TypeScript, bundler ou dependência externa necessária para executar o site. O backend permanece no Supabase. Todos os caminhos de importação são relativos para funcionar no GitHub Pages, inclusive em um subdiretório do domínio.
+A versão 5.1 utiliza JavaScript nativo com ES Modules. Não há React, TypeScript, bundler ou dependência externa necessária para executar o site. O backend permanece no Supabase. Todos os caminhos de importação são relativos para funcionar no GitHub Pages, inclusive em um subdiretório do domínio.
 
 ## Fluxo
 
@@ -45,3 +45,7 @@ A ordem `base.css` → `theme.css` → `components.css` preserva a cascata da ve
 - Estado centralizado, mas ainda mutável. Existem dependências circulares entre navegação, serviços e apresentação, seguras para o fluxo atual porque o trabalho ocorre dentro de funções, após inicialização dos módulos. Uma etapa futura pode injetar dependências ou isolar controladores para eliminá-las.
 - Algumas funções e templates HTML permanecem extensos e há nomes herdados da versão anterior. Divida-os gradualmente, com testes de regressão. Não há migração para TypeScript nesta entrega.
 - Não há dados reais ou scripts SQL nesta distribuição. Mantenha o histórico das migrações e o contrato completo do banco em um repositório privado da empresa.
+
+## Retorno para pendente (5.1)
+
+`canReturnPending` controla a apresentação do botão. `returnPending` em `js/services/data.js` valida a entrada e chama a RPC dedicada `go51_return_pending`; o banco valida novamente e grava status e histórico atomicamente. O evento `status` guarda o motivo em `body`, sem modificar a publicação original.

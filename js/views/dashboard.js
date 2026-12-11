@@ -6,7 +6,7 @@ import { btn, empty, heading, metric, panel, table, timeline } from './component
 
 export function supervisorDashboard() {
     let s = state.summary;
-    return heading('Meus atendimentos', 'Consulte os atendimentos atribuídos a você. Acesso somente leitura.') + dashboardIntro(s) + `<div class="cards">${metric('Pendentes', s.a_pending, '◷', 'amber', 'filter:atendimento:pendente')}${metric('Em andamento', s.a_progress, '↻', 'blue', 'filter:atendimento:em_andamento')}${metric('Concluídos', s.a_done, '✓', 'green', 'filter:atendimento:concluido')}${metric('Total de atendimentos', s.a_total, '▤', '', 'go:atendimento')}</div>${panel('Meus atendimentos recentes', table(state.data.records, true), btn('Ver todos', 'go:atendimento'))}`;
+    return heading('Meus atendimentos', 'Consulte seus atendimentos. Se um serviço em andamento precisar voltar para pendente, registre o motivo.') + dashboardIntro(s) + `<div class="cards">${metric('Pendentes', s.a_pending, '◷', 'amber', 'filter:atendimento:pendente')}${metric('Em andamento', s.a_progress, '↻', 'blue', 'filter:atendimento:em_andamento')}${metric('Concluídos', s.a_done, '✓', 'green', 'filter:atendimento:concluido')}${metric('Total de atendimentos', s.a_total, '▤', '', 'go:atendimento')}</div>${panel('Meus atendimentos recentes', table(state.data.records, true), btn('Ver todos', 'go:atendimento'))}`;
 }
 
 export function dashboardIntro(s) {

@@ -1,11 +1,11 @@
-# Gestão Operacional 5.0
+# Gestão Operacional 5.1
 
-Aplicação web responsiva para gestão de clientes, atendimentos e ocorrências. A versão 5.0 reorganiza o front-end da versão 4.3 em módulos JavaScript, CSS e documentação, mantendo as regras de negócio e a integração com o Supabase.
+Aplicação web responsiva para gestão de clientes, atendimentos e ocorrências. A versão 5.1 mantém a estrutura modular da 5.0 e permite ao supervisor retornar um atendimento próprio em andamento para pendente, com motivo obrigatório e registro no histórico.
 
 ## Funcionalidades
 
 - Operacional: cadastro e edição de clientes, criação de atendimentos e ocorrências, arquivamento com justificativa, observações, status, baixas e relatórios.
-- Supervisor: consulta apenas aos atendimentos atribuídos à sua conta, conforme as permissões do Supabase.
+- Supervisor: consulta apenas aos atendimentos atribuídos à sua conta e retorno de em andamento para pendente com justificativa de até 2000 caracteres. As demais ações de escrita continuam reservadas ao operacional.
 - Pesquisa por cidade e UF, filtros, paginação de 25 itens e atalho para chamados em aberto na mesma cidade.
 - Sessão em memória, encerramento após 15 minutos de inatividade e consulta autorizada de endereços.
 
@@ -49,7 +49,7 @@ Não é necessário `npm install`. Os testes usam a biblioteca nativa do Node e 
 
 ## Publicação
 
-O GitHub Pages deve apontar para a branch `main`, pasta `/ (root)`, com HTTPS obrigatório. Envie todos os arquivos do front-end e documentação; `index.html` não funciona isoladamente. Não há SQL nesta distribuição. O projeto pressupõe que o banco já recebeu as migrações até a versão 4.3.
+O GitHub Pages deve apontar para a branch `main`, pasta `/ (root)`, com HTTPS obrigatório. Envie todos os arquivos do front-end e documentação; `index.html` não funciona isoladamente. Não há SQL nesta distribuição. O projeto pressupõe que o banco já recebeu as migrações 13A–13D (versão 4.3). Antes de publicar a 5.1, execute no Supabase o SQL privado `14_supervisor_pendencia.sql`, entregue separadamente. Não envie esse SQL ao GitHub. Faça backup e valide com contas de teste.
 
 ## Documentação
 
@@ -60,6 +60,6 @@ O GitHub Pages deve apontar para a branch `main`, pasta `/ (root)`, com HTTPS ob
 
 ## Situação
 
-Versão de homologação. Foram preservadas as restrições de dados fictícios com prefixo `[TESTE GO]`, inclusive nas operações de cadastro e alteração. A refatoração não habilita uso de dados reais. Não publique chaves secretas, senhas, exportações do banco, migrações SQL privadas ou dados de clientes.
+Versão de homologação. Foram preservadas as restrições de dados fictícios com prefixo `[TESTE GO]`, inclusive nas operações de cadastro e alteração. A atualização não habilita uso de dados reais. Não publique chaves secretas, senhas, exportações do banco, migrações SQL privadas ou dados de clientes.
 
-A validação local de sintaxe e os testes automatizados com API simulada passaram. A execução completa em navegador ficou bloqueada pelas restrições do ambiente de validação, e a integração com o Supabase remoto não foi testada nesta entrega.
+Os testes automatizados locais com API simulada verificam a nova transição, a justificativa e o histórico, além dos fluxos anteriores. O SQL não foi executado no banco remoto, e não houve teste integral em navegador nesta entrega.

@@ -1,12 +1,12 @@
 /** Controladores de eventos da interface e submissão dos formulários. */
 import { SIZE, TEST_PREFIX } from '../config.js';
 import { go, loadView, refreshList } from './navigation.js';
-import { isOps, me } from './permissions.js';
+import { canReturnPending, isOps, me } from './permissions.js';
 import { state } from './state.js';
 import { hidePrivate, readPrivate } from '../services/addresses.js';
 import { getRows, request, rpc } from '../services/api.js';
 import { acceptSession, clearSession, ensureToken, mfa, resetIdle } from '../services/auth.js';
-import { exportCsv, loadProfiles, lookupClients, readClient, saveEvent } from '../services/data.js';
+import { exportCsv, loadProfiles, lookupClients, readClient, returnPending, saveEvent } from '../services/data.js';
 import { $ } from '../utils/formatters.js';
 import { render, renderLogin } from '../views/layout.js';
 
@@ -103,6 +103,13 @@ function handleClick(e) {
         }
         else if (a === 'client')
             await go('clientes', x);
+        else if (a === 'return-pending') {
+            const record = state.data.records.find(r => r.id === x);
+            if (!canReturnPending(record))
+                throw Error('Sem permissão para esta ação.');
+            state.modal = { kind: 'return-pending', id: x, reason: '' };
+            render();
+        }
         else if (a === 'new' || a === 'edit' || a === 'close') {
             state.modal = { kind: a === 'edit' ? 'client' : a === 'close' ? 'close' : x, id: a === 'new' ? y : x };
             if (a === 'edit') {
@@ -289,7 +296,26 @@ function handleSubmit(e) {
         });
         return;
     }
-    if (!state.user || !isOps())
+    if (!state.user)
+        return;
+    if (id === 'dialog-form' && state.modal?.kind === 'return-pending') {
+        const modal = state.modal;
+        modal.reason = String(f.reason ?? '').trim();
+        run(async () => {
+            modal.error = '';
+            try {
+                await returnPending(modal.id, modal.reason);
+            } catch (error) {
+                modal.error = error.message;
+                throw error;
+            }
+            state.modal = null;
+            state.note = 'Pendência registrada. O motivo está na linha do tempo.';
+            render();
+        });
+        return;
+    }
+    if (!isOps())
         return;
     run(async () => {
         if (id === 'observation') {
