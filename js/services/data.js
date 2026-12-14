@@ -1,12 +1,12 @@
 /** Consultas, transformação de dados, relatórios e operações de registros. */
-import { SIZE, SUMMARY_TTL, TEST_PREFIX } from '../config.js';
-import { markTiming } from '../core/navigation.js';
-import { canReturnPending, name } from '../core/permissions.js';
-import { state } from '../core/state.js';
-import { getRows, pageRows, rpc } from './api.js';
-import { ensureToken } from './auth.js';
-import { addSearch, clientSelect, dayEnd, dayStart, eventParams, recordParams } from './queries.js';
-import { date, kinds, statuses } from '../utils/formatters.js';
+import { SIZE, SUMMARY_TTL, TEST_PREFIX } from '../config.js?v=6.3.1';
+import { markTiming } from '../core/navigation.js?v=6.3.1';
+import { canReturnPending, name } from '../core/permissions.js?v=6.3.1';
+import { state } from '../core/state.js?v=6.3.1';
+import { getRows, pageRows, rpc } from './api.js?v=6.3.1';
+import { ensureToken } from './auth.js?v=6.3.1';
+import { addSearch, clientSelect, dayEnd, dayStart, eventParams, recordParams } from './queries.js?v=6.3.1';
+import { date, kinds, statuses } from '../utils/formatters.js?v=6.3.1';
 
 export function mapClient(c) {
     return { ...c, supervisors: (c.assignments || []).map(a => a.supervisor_id), supervisor: c.assignments?.[0]?.supervisor_id };

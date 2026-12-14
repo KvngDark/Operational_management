@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { state } from '../js/core/state.js';
-import { isOps, allowedPage, canReturnPending } from '../js/core/permissions.js';
-import { esc } from '../js/utils/formatters.js';
-import { recordParams, eventParams, dayStart, dayEnd, searchValue } from '../js/services/queries.js';
-import { acceptSession, clearSession } from '../js/services/auth.js';
-import { loadProfiles, paged, saveEvent, returnPending } from '../js/services/data.js';
-import { go } from '../js/core/navigation.js';
-import { renderLogin } from '../js/views/layout.js';
-import { registerActions } from '../js/core/actions.js';
+import { state } from '../js/core/state.js?v=6.3.1';
+import { isOps, allowedPage, canReturnPending } from '../js/core/permissions.js?v=6.3.1';
+import { esc } from '../js/utils/formatters.js?v=6.3.1';
+import { recordParams, eventParams, dayStart, dayEnd, searchValue } from '../js/services/queries.js?v=6.3.1';
+import { acceptSession, clearSession } from '../js/services/auth.js?v=6.3.1';
+import { loadProfiles, paged, saveEvent, returnPending } from '../js/services/data.js?v=6.3.1';
+import { go } from '../js/core/navigation.js?v=6.3.1';
+import { renderLogin } from '../js/views/layout.js?v=6.3.1';
+import { registerActions } from '../js/core/actions.js?v=6.3.1';
 
 const root = { innerHTML: '', listeners: {}, addEventListener(name, fn) { this.listeners[name] = fn; } };
 globalThis.document = {

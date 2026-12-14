@@ -1,3 +1,9 @@
+# 6.3.1 — Atualização de interface administrativa
+
+- Versionamento das URLs dos módulos e estilos para evitar mistura com arquivos em cache de versões anteriores.
+- Atalho direto de cadastro de usuários no painel inicial do administrador e de administradores no painel técnico.
+- Indicador 6.3.1 no login e no painel. Nenhuma alteração de SQL ou Edge Function.
+
 # 6.3 — Gerenciamento de contas e dashboard visual
 
 - Superadministrador cadastra, edita e desativa administradores; administrador cria e gerencia administradores, operacionais e supervisores.

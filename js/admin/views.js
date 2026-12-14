@@ -1,10 +1,10 @@
 /** Painel da empresa, perfis individuais e acompanhamento de atendimentos. */
-import { accountRoles, canEditAccount } from './accounts.js';
-import { statusCharts, activityChart } from './charts.js';
-import { state } from '../core/state.js';
-import { SIZE } from '../config.js';
-import { date, esc, labels, statuses, roleLabel } from '../utils/formatters.js';
-import { btn, empty, heading, panel, pill } from '../views/components.js';
+import { accountRoles, canEditAccount } from './accounts.js?v=6.3.1';
+import { statusCharts, activityChart } from './charts.js?v=6.3.1';
+import { state } from '../core/state.js?v=6.3.1';
+import { SIZE } from '../config.js?v=6.3.1';
+import { date, esc, labels, statuses, roleLabel } from '../utils/formatters.js?v=6.3.1';
+import { btn, empty, heading, panel, pill } from '../views/components.js?v=6.3.1';
 
 const table = (headers, rows) => rows.length ? `<div class="tablewrap"><table><thead><tr>${headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : empty();
 const td = value => `<td>${esc(value)}</td>`;
@@ -40,7 +40,7 @@ function appointments() {
 export function adminDashboard() {
     const s = state.admin.summary;
     const employee = s.employee;
-    return heading(employee ? 'Painel de ' + employee.name : state.page==='admin-atendimentos' ? 'Atendimentos da empresa' : 'Visão geral da empresa', employee ? roleLabel(employee.role) + ' · ' + (employee.active ? 'Conta ativa' : 'Conta inativa') : 'Acompanhe os resultados da operação.', employee ? btn('Voltar à equipe','go:usuarios') : btn('Ver funcionários','go:usuarios',true)) +
+    return heading(employee ? 'Painel de ' + employee.name : state.page==='admin-atendimentos' ? 'Atendimentos da empresa' : 'Visão geral da empresa', employee ? roleLabel(employee.role) + ' · ' + (employee.active ? 'Conta ativa' : 'Conta inativa') : 'Acompanhe os resultados da operação.', employee ? btn('Voltar à equipe','go:usuarios') : btn('Ver funcionários','go:usuarios') + btn('Novo usuário','admin-account-shortcut',true)) +
         statusCharts(s,state.admin.status) + activityChart(s,employee) + appointments();
 }
 export function adminRecord() {
@@ -50,5 +50,5 @@ export function adminRecord() {
     return heading('Detalhes do atendimento', 'Consulta administrativa · sem alteração do registro original.',btn('Voltar','admin-back')) + panel(r.client_name, `<div class="panelbody"><div class="admin-meta">${pill(r.status)}<span>${esc([r.city,r.state].filter(Boolean).join(' / '))}</span><span>Supervisor: ${esc(r.supervisor_name)}</span><span>Autor: ${esc(r.author_name)}</span><span>Criado: ${esc(date(r.created_at))}</span>${r.closed_at?`<span>Concluído: ${esc(date(r.closed_at))}</span>`:''}</div><h3>Descrição</h3><p class="admin-description">${esc(r.description)}</p></div>`) + panel('Histórico', `<div class="panelbody">${history || empty()}</div>${pagination(true)}`);
 }
 export function adminSettings() {
-    return heading('Configurações', 'Estrutura preparada para as próximas etapas de personalização.') + panel('Esta instalação', `<div class="panelbody"><p>Banco exclusivo da empresa · versão 6.3</p><p>Identidade visual, funções personalizadas e módulos serão liberados nas próximas versões.</p><p class="muted">Gerencie contas e funções na área de Funcionários. Personalização visual e permissões específicas serão implementadas nas próximas etapas.</p></div>`);
+    return heading('Configurações', 'Estrutura preparada para as próximas etapas de personalização.') + panel('Esta instalação', `<div class="panelbody"><p>Banco exclusivo da empresa · versão 6.3.1</p><p>Identidade visual, funções personalizadas e módulos serão liberados nas próximas versões.</p><p class="muted">Gerencie contas e funções na área de Funcionários. Personalização visual e permissões específicas serão implementadas nas próximas etapas.</p></div>`);
 }

@@ -1,4 +1,4 @@
-# Gestão Operacional 6.3
+# Gestão Operacional 6.3.1
 
 Aplicação web responsiva para gestão de clientes, atendimentos e ocorrências. A versão 6.3 mantém a operação da 5.1 e acrescenta gerenciamento de usuários e gráficos administrativos. Cada instalação tem um site e um projeto Supabase próprios, sem `company_id`.
 
@@ -68,3 +68,7 @@ O GitHub Pages deve apontar para a branch `main`, pasta `/ (root)`, com HTTPS ob
 Versão de homologação. Foram preservadas as restrições de dados fictícios com prefixo `[TESTE GO]`, inclusive nas operações de cadastro e alteração. A atualização não habilita uso de dados reais. Não publique chaves secretas, senhas, exportações do banco, migrações SQL privadas ou dados de clientes.
 
 Os 18 testes automatizados locais do front-end com API simulada verificam os fluxos anteriores, gráficos e gerenciamento de contas. A Edge Function tem mais 5 testes simulados no pacote privado. O SQL não foi executado no banco remoto; o navegador automatizado bloqueou a abertura local. Consulte o roteiro de homologação antes de usar dados reais.
+
+## Correção 6.3.1
+
+Publique o index.html, a pasta js e os estilos juntos. As URLs de todos os módulos e CSS incluem `?v=6.3.1`; os imports dos testes usam a mesma versão para compartilhar o estado. Em futuras releases, atualize esse marcador de forma consistente em todos os imports e links (ou automatize o versionamento com uma ferramenta de build). Não é necessária migração do banco nem republicação da Edge Function se a versão 6.3 já foi instalada. O painel inicial do administrador possui o botão Novo usuário; o do superadministrador, Novo administrador.

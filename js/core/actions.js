@@ -1,15 +1,15 @@
 /** Controladores de eventos da interface e submissão dos formulários. */
-import { createAccount, updateAccount, canEditAccount } from '../admin/accounts.js';
-import { SIZE, TEST_PREFIX } from '../config.js';
-import { go, loadView, refreshList } from './navigation.js';
-import { canReturnPending, isOps, isAdmin, isManagement, me } from './permissions.js';
-import { state } from './state.js';
-import { hidePrivate, readPrivate } from '../services/addresses.js';
-import { getRows, request, rpc } from '../services/api.js';
-import { acceptSession, clearSession, ensureToken, mfa, resetIdle } from '../services/auth.js';
-import { exportCsv, loadProfiles, lookupClients, readClient, returnPending, saveEvent } from '../services/data.js';
-import { $ } from '../utils/formatters.js';
-import { render, renderLogin } from '../views/layout.js';
+import { createAccount, updateAccount, canEditAccount } from '../admin/accounts.js?v=6.3.1';
+import { SIZE, TEST_PREFIX } from '../config.js?v=6.3.1';
+import { go, loadView, refreshList } from './navigation.js?v=6.3.1';
+import { canReturnPending, isOps, isAdmin, isManagement, me } from './permissions.js?v=6.3.1';
+import { state } from './state.js?v=6.3.1';
+import { hidePrivate, readPrivate } from '../services/addresses.js?v=6.3.1';
+import { getRows, request, rpc } from '../services/api.js?v=6.3.1';
+import { acceptSession, clearSession, ensureToken, mfa, resetIdle } from '../services/auth.js?v=6.3.1';
+import { exportCsv, loadProfiles, lookupClients, readClient, returnPending, saveEvent } from '../services/data.js?v=6.3.1';
+import { $ } from '../utils/formatters.js?v=6.3.1';
+import { render, renderLogin } from '../views/layout.js?v=6.3.1';
 
 export async function run(fn) {
     if (state.busy)
@@ -78,6 +78,12 @@ function handleClick(e) {
     run(async () => {
         if (a.startsWith('admin-')) {
             if (!isManagement()) throw Error('Sem permissão.');
+            if (a === 'admin-account-shortcut') {
+                await go(isAdmin() ? 'usuarios' : 'administradores');
+                state.admin.createUser = true;
+                state.admin.editUser = '';
+                render(); return;
+            }
             const admin = state.admin;
             if (a === 'admin-account-new' || a === 'admin-account-edit' || a === 'admin-account-cancel') {
                 if (!(state.page === 'administradores' || (state.page === 'usuarios' && !state.detail))) throw Error('Página não autorizada.');

@@ -1,8 +1,8 @@
 /** Painéis operacional e supervisor. */
-import { isOps, me, name } from '../core/permissions.js';
-import { state } from '../core/state.js';
-import { esc } from '../utils/formatters.js';
-import { btn, empty, heading, metric, panel, table, timeline } from './components.js';
+import { isOps, me, name } from '../core/permissions.js?v=6.3.1';
+import { state } from '../core/state.js?v=6.3.1';
+import { esc } from '../utils/formatters.js?v=6.3.1';
+import { btn, empty, heading, metric, panel, table, timeline } from './components.js?v=6.3.1';
 
 export function supervisorDashboard() {
     let s = state.summary;
