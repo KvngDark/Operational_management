@@ -1,11 +1,11 @@
-# Gestão Operacional 6.2
+# Gestão Operacional 6.3
 
-Aplicação web responsiva para gestão de clientes, atendimentos e ocorrências. A versão 6.2 mantém a operação da 5.1 e acrescenta dois perfis administrativos e seus painéis. Cada instalação tem um site e um projeto Supabase próprios, sem `company_id`.
+Aplicação web responsiva para gestão de clientes, atendimentos e ocorrências. A versão 6.3 mantém a operação da 5.1 e acrescenta gerenciamento de usuários e gráficos administrativos. Cada instalação tem um site e um projeto Supabase próprios, sem `company_id`.
 
 ## Funcionalidades
 
-- Superadministrador: painel técnico com contagem de contas, lista de administradores e área inicial de configurações. Uma conta por instalação; não consulta dados de clientes pelo painel.
-- Administrador: indicadores gerais de atendimentos, filtros de status, lista de funcionários, painel individual, detalhes e histórico dos atendimentos. Acesso de consulta; criação e edição de contas pelo painel será implementada na 6.3.
+- Superadministrador: painel técnico com contagem de contas, lista, criação e edição de administradores e área inicial de configurações. Uma conta por instalação; não consulta dados de clientes pelo painel.
+- Administrador: indicadores gerais de atendimentos, filtros de status, lista de funcionários, painel individual, detalhes e histórico dos atendimentos. Gráficos interativos por status; cadastro, edição de nome/função e desativação/reativação de contas operacionais, supervisores e outros administradores.
 
 - Operacional: cadastro e edição de clientes, criação de atendimentos e ocorrências, arquivamento com justificativa, observações, status, baixas e relatórios.
 - Supervisor: consulta apenas aos atendimentos atribuídos à sua conta e retorno de em andamento para pendente com justificativa de até 2000 caracteres. As demais ações de escrita continuam reservadas ao operacional.
@@ -54,7 +54,7 @@ Não é necessário `npm install`. Os testes usam a biblioteca nativa do Node e 
 
 ## Publicação
 
-O GitHub Pages deve apontar para a branch `main`, pasta `/ (root)`, com HTTPS obrigatório. Envie todos os arquivos do front-end e documentação; `index.html` não funciona isoladamente. Não há SQL nesta distribuição. O projeto pressupõe que o banco já recebeu as migrações 13A–13D e 14 (versão 5.1). Antes de publicar a 6.2, aplique as migrações privadas 16A–16F, crie as duas contas de homologação em Authentication e execute 16G e 16H, conforme manual do pacote de banco. Não execute os SQLs 15 da arquitetura multiempresa descartada. Faça backup e valide com contas de teste.
+O GitHub Pages deve apontar para a branch `main`, pasta `/ (root)`, com HTTPS obrigatório. Envie todos os arquivos do front-end e documentação; `index.html` não funciona isoladamente. Não há SQL nesta distribuição. O projeto pressupõe que o banco já recebeu as migrações 13A–13D e 14 (versão 5.1). Requer a versão 6.2 já instalada. Antes de publicar a 6.3, execute as migrações privadas 17A–17G e implante a Edge Function `go63-create-user` conforme o manual do pacote de banco. Não recrie as contas existentes. Não execute os SQLs 15 da arquitetura multiempresa descartada. Faça backup e valide com contas de teste.
 
 ## Documentação
 
@@ -67,4 +67,4 @@ O GitHub Pages deve apontar para a branch `main`, pasta `/ (root)`, com HTTPS ob
 
 Versão de homologação. Foram preservadas as restrições de dados fictícios com prefixo `[TESTE GO]`, inclusive nas operações de cadastro e alteração. A atualização não habilita uso de dados reais. Não publique chaves secretas, senhas, exportações do banco, migrações SQL privadas ou dados de clientes.
 
-Os 13 testes automatizados locais com API simulada verificam os fluxos anteriores e os painéis administrativos. O SQL não foi executado no banco remoto; o navegador automatizado bloqueou a abertura local. Consulte o roteiro de homologação antes de usar dados reais.
+Os 18 testes automatizados locais do front-end com API simulada verificam os fluxos anteriores, gráficos e gerenciamento de contas. A Edge Function tem mais 5 testes simulados no pacote privado. O SQL não foi executado no banco remoto; o navegador automatizado bloqueou a abertura local. Consulte o roteiro de homologação antes de usar dados reais.

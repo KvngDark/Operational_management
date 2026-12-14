@@ -50,3 +50,7 @@ Entregue acesso administrativo autorizado ao repositório e ambiente de homologa
 ## Versão 6.2
 
 Para modificar dashboards administrativos, use `js/admin/views.js`, `js/admin/service.js` e `js/superadmin/views.js`. Qualquer mudança de autorização deve ser feita também nas RPCs SQL privadas. Para replicar o produto, configure a URL e a chave publicável em `js/config.js` e a mesma origem em `connect-src` do `index.html`; use um Supabase independente por cliente. Ainda não existe instalador de implantação do zero.
+
+## Versão 6.3
+
+Para mudar o cadastro, use `js/admin/accounts.js` e o formulário em `js/admin/views.js`, além da Edge Function e RPCs privadas. Para ajustar gráficos, use `js/admin/charts.js` e `css/admin.css`. Em uma nova implantação, configure também `GO_ALLOWED_ORIGINS` na Edge Function. Desativar ou mudar a função de um supervisor não redistribui os chamados; faça o acompanhamento pelo operacional.

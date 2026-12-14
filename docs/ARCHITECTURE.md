@@ -55,3 +55,7 @@ A ordem `base.css` → `theme.css` → `components.css` preserva a cascata da ve
 `js/admin/service.js` mantém consultas separadas das telas operacionais; `js/admin/views.js` apresenta os dashboards e o histórico. `js/superadmin/views.js` apresenta dados técnicos. `css/admin.css` adiciona regras específicas. O estado administrativo fica somente em memória e é limpo ao sair. As RPCs `go62_*` revalidam o papel ativo no banco antes de ler dados. Não alteramos as RPCs operacionais. Cada empresa tem uma instalação independente; não existe `company_id`.
 
 O painel individual conta atendimentos atribuídos ou criados pela pessoa, sem duplicidade; baixas e observações são eventos cujo autor é o funcionário, inclusive em registros que não criou. Registros ou clientes arquivados são excluídos dos indicadores.
+
+## Administração (6.3)
+
+`js/admin/accounts.js` centraliza os formulários e chamadas de contas. `js/admin/charts.js` renderiza gráficos usando CSS nativo; os dados agregados continuam vindo das RPCs 6.2, sem carregar todos os registros. `css/admin.css` controla a identidade dos gráficos. A Edge Function privada `go63-create-user` verifica o JWT com Supabase Auth, checa o papel no banco e só então cria a conta. O perfil e a auditoria são gravados atomicamente por RPC exclusiva de service_role. Auth e perfil são operações distintas; em caso de falha parcial a manutenção verifica o ID informado, não há exclusão automática. `go63_update_user` autoriza e audita as mudanças de perfil numa transação.

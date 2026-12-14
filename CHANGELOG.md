@@ -1,3 +1,13 @@
+# 6.3 — Gerenciamento de contas e dashboard visual
+
+- Superadministrador cadastra, edita e desativa administradores; administrador cria e gerencia administradores, operacionais e supervisores.
+- Cadastro Auth exclusivamente por Edge Function, com JWT validado e papel ativo revalidado no banco.
+- Edição auditada de nome, função e situação; sem exclusão definitiva, sem alteração do superadmin, sem autoedição de privilégios e com proteção do último administrador ativo.
+- Gráficos de rosca e barras de status, filtros interativos, atividades e painéis individuais. Sem dependências externas.
+- Alteração da própria senha no site; senha inicial exige 12 caracteres e confirmação de e-mail pelo responsável. Não há troca obrigatória automática nem convite por e-mail.
+- Migrações privadas 17A–17G e Edge Function; não publicar backend no GitHub Pages.
+- 18 testes frontend + 5 testes do handler com API simulada. Banco real e navegador não homologados.
+
 # 6.2 — Fase 2, etapas 6.0 a 6.2
 
 - Perfis administrador e superadministrador, com RPCs administrativas separadas.

@@ -5,7 +5,7 @@ import { rpc } from '../services/api.js';
 import { isAdmin, isSuperAdmin } from '../core/permissions.js';
 
 export function resetAdmin() {
-    state.admin = { summary: {}, people: [], records: [], detail: null, offset: 0, historyOffset: 0, more: false, historyMore: false, search: '', status: '', employee: '' };
+    state.admin = { summary: {}, people: [], records: [], detail: null, offset: 0, historyOffset: 0, more: false, historyMore: false, search: '', createUser: false, editUser: '', status: '', employee: '' };
 }
 
 export async function loadAdminView() {

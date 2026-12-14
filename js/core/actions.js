@@ -1,4 +1,5 @@
 /** Controladores de eventos da interface e submissão dos formulários. */
+import { createAccount, updateAccount, canEditAccount } from '../admin/accounts.js';
 import { SIZE, TEST_PREFIX } from '../config.js';
 import { go, loadView, refreshList } from './navigation.js';
 import { canReturnPending, isOps, isAdmin, isManagement, me } from './permissions.js';
@@ -78,7 +79,14 @@ function handleClick(e) {
         if (a.startsWith('admin-')) {
             if (!isManagement()) throw Error('Sem permissão.');
             const admin = state.admin;
-            if (a === 'admin-employee' && isAdmin()) {
+            if (a === 'admin-account-new' || a === 'admin-account-edit' || a === 'admin-account-cancel') {
+                if (!(state.page === 'administradores' || (state.page === 'usuarios' && !state.detail))) throw Error('Página não autorizada.');
+                if (a === 'admin-account-edit' && !canEditAccount(admin.people.find(p => p.id === x))) throw Error('Conta não autorizada.');
+                admin.createUser = a === 'admin-account-new';
+                admin.editUser = a === 'admin-account-edit' ? x : '';
+                render(); return;
+            }
+            if (a === 'admin-employee'  && isAdmin()) {
                 await go('usuarios', x);
                 return;
             }
@@ -94,6 +102,7 @@ function handleClick(e) {
                 admin.status = x === 'todos' ? '' : x; admin.offset = 0;
             } else if (a === 'admin-page') {
                 if (x === 'next' && !admin.more) return;
+                admin.createUser = false; admin.editUser = '';
                 admin.offset = Math.max(0, admin.offset + (x === 'next' ? SIZE : -SIZE));
             } else if (a === 'admin-history' && isAdmin()) {
                 if (x === 'next' && !admin.historyMore) return;
@@ -330,7 +339,34 @@ function handleSubmit(e) {
     }
     if (!state.user)
         return;
-    if (id === 'admin-search' && isManagement()) {
+    if (id === 'change-password') {
+        run(async () => {
+            const password = String(f.password || '');
+            if (password.length < 12 || new TextEncoder().encode(password).length > 72 || password !== f.confirm_password) throw Error('Confira as senhas: mínimo 12 caracteres, máximo 72 bytes.');
+            await ensureToken();
+            await request('/auth/v1/user', {method:'PUT', body:{password}});
+            state.note = 'Senha alterada. Utilize a nova senha no próximo login.';
+            render();
+        });
+        return;
+    }
+    if (['admin-create-account','admin-edit-account'].includes(id) && isManagement()) {
+        if (!(state.page === 'administradores' || (state.page === 'usuarios' && !state.detail))) return;
+        run(async () => {
+            if (id === 'admin-create-account') {
+                if (!state.admin.createUser) throw Error('Abra o formulário de cadastro.');
+                await createAccount(f);
+            } else await updateAccount(f);
+            state.admin.createUser = false; state.admin.editUser = '';
+            state.admin.offset = 0; state.admin.search = '';
+            await loadView();
+            state.note = id === 'admin-create-account' ? 'Conta criada com sucesso.' : 'Conta atualizada com sucesso.';
+            render();
+        });
+        return;
+    }
+    if (id === 'admin-search'  && isManagement()) {
+        state.admin.createUser = false; state.admin.editUser = '';
         state.admin.search = String(f.search || '').trim().slice(0,120);
         state.admin.offset = 0;
         run(async () => { await loadView(); render(); });
