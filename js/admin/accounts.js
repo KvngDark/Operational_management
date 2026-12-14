@@ -1,8 +1,8 @@
 /** Gerenciamento de contas: o servidor é a autoridade sobre as permissões. */
-import { state } from '../core/state.js?v=7.0';
-import { isAdmin, isSuperAdmin, isManagement } from '../core/permissions.js?v=7.0';
-import { ensureToken } from '../services/auth.js?v=7.0';
-import { request, rpc } from '../services/api.js?v=7.0';
+import { state } from '../core/state.js?v=7.0.1';
+import { isAdmin, isSuperAdmin, isManagement } from '../core/permissions.js?v=7.0.1';
+import { ensureToken } from '../services/auth.js?v=7.0.1';
+import { request, rpc } from '../services/api.js?v=7.0.1';
 
 export function accountRoles() {
     if (isSuperAdmin()) return ['administrador'];

@@ -1,15 +1,30 @@
-import { request, rpc } from '../services/api.js?v=7.0';
-import { normalize, defaults, palette } from './model.js?v=7.0';
+import { request, rpc } from '../services/api.js?v=7.0.1';
+import { normalize, defaults, palette } from './model.js?v=7.0.1';
+import { currentTheme, themeMode } from './theme.js?v=7.0.1';
 export let branding = normalize(defaults);
 export let brandingError = '';
 let revision=0;
 export function logoSrc(b=branding) { return b.logo ? 'data:image/png;base64,'+b.logo : ''; }
-export function applyBranding() {
+export function applyAppearance() {
     if (!globalThis.document?.documentElement) return;
     const root=document.documentElement;
-    root.dataset.theme=branding.theme;
-    for(const [k,v] of Object.entries(palette(branding))) root.style.setProperty(k,v);
-    document.title=branding.system_name+' · Gestão Operacional 7.0';
+    const theme=currentTheme();
+    root.dataset.theme=theme;
+    for(const [k,v] of Object.entries(palette(branding,theme))) root.style.setProperty(k,v);
+    const control=document.querySelector('#personal-theme');
+    if(control) control.value=themeMode();
+    const status=document.querySelector('#personal-theme-status');
+    if(status) status.textContent='Em uso: '+(theme==='dark'?'escuro':'claro');
+    const preview=document.querySelector('#brand-preview');
+    if(preview) {
+        preview.dataset.theme=theme;
+        for(const [k,v] of Object.entries(palette({primary:preview.dataset.primary,secondary:preview.dataset.secondary,menu:preview.dataset.menu},theme))) preview.style.setProperty(k,v);
+    }
+}
+export function applyBranding() {
+    if (!globalThis.document?.documentElement) return;
+    applyAppearance();
+    document.title=branding.system_name+' · Gestão Operacional 7.0.1';
     for(const node of document.querySelectorAll('[data-brand-name]')) node.textContent=branding.system_name;
     for(const node of document.querySelectorAll('[data-brand-company]')) node.textContent=branding.company_name;
     for(const node of document.querySelectorAll('[data-brand-login]')) node.textContent=branding.login_title;
@@ -33,7 +48,8 @@ export async function loadBranding() {
 export async function saveBranding(value) {
     ++revision;
     const b=normalize(value);
-    const out=await rpc('go65_save_branding',{p_settings:b});
+    // SQL 23 exige o campo legado. Ele não determina a aparência de nenhum usuário.
+    const out=await rpc('go65_save_branding',{p_settings:{...b,theme:'light'}});
     ++revision; branding=normalize(out); brandingError=''; applyBranding();
     return branding;
 }

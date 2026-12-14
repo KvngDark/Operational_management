@@ -1,5 +1,5 @@
 /** Seletores PostgREST, filtros e intervalos de datas. */
-import { state } from '../core/state.js?v=7.0';
+import { state } from '../core/state.js?v=7.0.1';
 
 export const recordSelect = 'id,client_id,supervisor_id,created_by,kind,status,created_at,client:clients!inner(id,name,phone,city,state)';
 

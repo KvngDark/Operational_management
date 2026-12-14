@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { state } from '../js/core/state.js?v=7.0';
-import { isOps, allowedPage, canExecuteRecord, canChangeRecordStatus, canReturnPending } from '../js/core/permissions.js?v=7.0';
-import { esc } from '../js/utils/formatters.js?v=7.0';
-import { recordParams, eventParams, dayStart, dayEnd, searchValue } from '../js/services/queries.js?v=7.0';
-import { acceptSession, clearSession } from '../js/services/auth.js?v=7.0';
-import { loadProfiles, paged, saveEvent, returnPending } from '../js/services/data.js?v=7.0';
-import { go } from '../js/core/navigation.js?v=7.0';
-import { renderLogin } from '../js/views/layout.js?v=7.0';
-import { registerActions } from '../js/core/actions.js?v=7.0';
+import { state } from '../js/core/state.js?v=7.0.1';
+import { isOps, allowedPage, canExecuteRecord, canChangeRecordStatus, canReturnPending } from '../js/core/permissions.js?v=7.0.1';
+import { esc } from '../js/utils/formatters.js?v=7.0.1';
+import { recordParams, eventParams, dayStart, dayEnd, searchValue } from '../js/services/queries.js?v=7.0.1';
+import { acceptSession, clearSession } from '../js/services/auth.js?v=7.0.1';
+import { loadProfiles, paged, saveEvent, returnPending } from '../js/services/data.js?v=7.0.1';
+import { go } from '../js/core/navigation.js?v=7.0.1';
+import { renderLogin } from '../js/views/layout.js?v=7.0.1';
+import { registerActions } from '../js/core/actions.js?v=7.0.1';
 
 const root = { innerHTML: '', listeners: {}, addEventListener(name, fn) { this.listeners[name] = fn; } };
 globalThis.document = {
@@ -110,6 +110,7 @@ test('Operacional: painel, lista, filtro, histórico somente leitura e ficha', a
   assert.equal(allowedPage('clientes'), true);
   await go('dashboard');
   assert.match(root.innerHTML, /Visão geral da operação/);
+  assert.match(root.innerHTML, /id="personal-theme"/);
   assert.match(root.innerHTML, /go:clientes/);
   await go('atendimento', '', '', { query:'', supervisor:'', from:'', to:'', status:'aberto', city:'Itaguaí', cityUF:'RJ', cityExact:true, offset:0 });
   assert.match(root.innerHTML, /Cliente fictício/);

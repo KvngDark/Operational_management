@@ -1,5 +1,5 @@
 /** Permissões de apresentação e seletores de dados. A autorização real pertence ao Supabase. */
-import { state } from './state.js?v=7.0';
+import { state } from './state.js?v=7.0.1';
 
 export const me = () => state.data.people.find(p => p.id === state.user);
 

@@ -1,4 +1,4 @@
-# Gestão Operacional 7.0
+# Gestão Operacional 7.0.1
 
 Aplicação web responsiva para gestão de clientes, atendimentos e ocorrências. A versão 7.0 prioriza a velocidade de login sobre a base 6.5 com identidade visual. Preserva os quatro perfis padrão, relatos opcionais, gráficos e fichas. Cada instalação tem um site e um projeto Supabase próprios, sem `company_id`.
 
@@ -84,10 +84,16 @@ Execute a migração privada 20_relato_atendimento_opcional.sql após a 19 e ant
 
 ## Atualização 6.5
 
-Execute a migração privada 23 e sua verificação 23B antes de publicar. O administrador acessa Configurações → Identidade visual. Nome, empresa, boas-vindas, três cores, tema e logotipo são compartilhados por toda a instalação. O logotipo também é o favicon e aparece no relatório impresso/PDF; o CSV continua com o formato anterior. A prévia não grava nada; salvar aplica as alterações. Outras sessões recebem a identidade ao recarregar ou atualizar. Sem configurações disponíveis, o site usa a última marca em memória ou a padrão. Somente o administrador ativo pode salvar.
+Execute a migração privada 23 e sua verificação 23B antes de publicar. O administrador acessa Configurações → Identidade visual. Nome, empresa, boas-vindas, três cores e logotipo são compartilhados por toda a instalação. O logotipo também é o favicon e aparece no relatório impresso/PDF; o CSV continua com o formato anterior. A prévia não grava nada; salvar aplica as alterações. Outras sessões recebem a identidade ao recarregar ou atualizar. Sem configurações disponíveis, o site usa a última marca em memória ou a padrão. Somente o administrador ativo pode salvar.
 
 Nunca use dados privados na marca: ela é consultável antes do login. Não publique SQLs ou chaves secretas no repositório.
 
 ## Atualização 7.0
 
 Instale o SQL privado 24_bootstrap_login.sql e execute 24B_verificar_bootstrap.sql antes de publicar. Não é necessário alterar usuários, Edge Function, marca ou políticas RLS. As versões 6.6 a 6.9 foram suspensas. O login normal usa duas chamadas de aplicação (token e go70_bootstrap), em vez de 3 a 6 ou mais; a identidade pública carregada antes do login não entra nessa contagem. O painel **Desempenho do login** mede autenticação, consulta inicial e total até dados prontos, não a pintura final nem as requisições OPTIONS do navegador. Compare os tempos de cinco a dez logins por perfil, mesma rede e mesma base. O número anterior “Última consulta da tela” media apenas o carregamento da tela, não o login inteiro. O SQL novo é aditivo: a versão 6.5 pode ser republicada para rollback sem apagar o RPC.
+
+## Atualização 7.0.1 — Aparência individual
+
+No menu lateral, todos os quatro perfis podem escolher Automático (dispositivo), Claro ou Escuro. A opção automática acompanha mudanças da preferência do sistema operacional em tempo real. Uma escolha explícita é lembrada somente no navegador e na instalação atual; voltar para Automático remove a preferência manual. Não há chamada à API para trocar o tema nem re-renderização do painel. A preferência também vale para a tela de login. Não é sincronizada entre dispositivos ou contas que compartilham o mesmo navegador. Se o armazenamento estiver bloqueado, a escolha funciona em memória até recarregar a página.
+
+O administrador continua responsável pela identidade visual (cores, nome, logotipo e boas-vindas), não pelo tema. O menu recebe uma tonalidade escura derivada da cor da empresa quando necessário. A RPC antiga do SQL 23 ainda exige `theme`; o cliente envia um valor fixo de compatibilidade e ignora o valor recebido. Nenhuma migração adicional é necessária sobre a versão 7.0. Se a versão 7.0 ainda não estiver instalada, instale 24 e 24B primeiro.

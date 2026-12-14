@@ -1,3 +1,11 @@
+# 7.0.1 — Tema individual
+
+- Tema automático acompanha a preferência do dispositivo; seleção Claro/Escuro/Automático no menu lateral de todos os perfis.
+- Preferência local sem credenciais, sem RPC adicional e sem re-renderização do formulário.
+- Identidade visual não controla o tema; campo SQL legado enviado com valor fixo apenas para compatibilidade.
+- Menu adapta a tonalidade ao tema; prévia acompanha a escolha individual.
+- 41 testes locais aprovados (API e DOM simulados); Chromium bloqueado pela política de navegação do ambiente.
+
 # 7.0 — Desempenho do login (homologação)
 
 - Base 6.5; módulos, campos personalizados, fluxos configuráveis e instalador foram suspensos.

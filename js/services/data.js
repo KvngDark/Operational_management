@@ -1,12 +1,12 @@
 /** Consultas, transformação de dados, relatórios e operações de registros. */
-import { SIZE, SUMMARY_TTL, TEST_PREFIX } from '../config.js?v=7.0';
-import { markTiming } from '../core/navigation.js?v=7.0';
-import { canChangeRecordStatus, canExecuteRecord, canReturnPending, name } from '../core/permissions.js?v=7.0';
-import { state } from '../core/state.js?v=7.0';
-import { getRows, pageRows, rpc } from './api.js?v=7.0';
-import { ensureToken } from './auth.js?v=7.0';
-import { addSearch, clientSelect, dayEnd, dayStart, eventParams, recordParams } from './queries.js?v=7.0';
-import { date, kinds, statuses } from '../utils/formatters.js?v=7.0';
+import { SIZE, SUMMARY_TTL, TEST_PREFIX } from '../config.js?v=7.0.1';
+import { markTiming } from '../core/navigation.js?v=7.0.1';
+import { canChangeRecordStatus, canExecuteRecord, canReturnPending, name } from '../core/permissions.js?v=7.0.1';
+import { state } from '../core/state.js?v=7.0.1';
+import { getRows, pageRows, rpc } from './api.js?v=7.0.1';
+import { ensureToken } from './auth.js?v=7.0.1';
+import { addSearch, clientSelect, dayEnd, dayStart, eventParams, recordParams } from './queries.js?v=7.0.1';
+import { date, kinds, statuses } from '../utils/formatters.js?v=7.0.1';
 
 export function mapClient(c) {
     return { ...c, supervisors: (c.assignments || []).map(a => a.supervisor_id), supervisor: c.assignments?.[0]?.supervisor_id };

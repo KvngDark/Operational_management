@@ -1,18 +1,19 @@
-import { loginAndLoad } from './startup.js?v=7.0';
-import { saveBranding, loadBranding } from '../branding/service.js?v=7.0';
-import { formBranding, previewBranding, resetBrandForm } from '../branding/views.js?v=7.0';
+import { setThemeMode } from '../branding/theme.js?v=7.0.1';
+import { loginAndLoad } from './startup.js?v=7.0.1';
+import { saveBranding, loadBranding } from '../branding/service.js?v=7.0.1';
+import { formBranding, previewBranding, resetBrandForm } from '../branding/views.js?v=7.0.1';
 /** Controladores de eventos da interface e submissão dos formulários. */
-import { createAccount, updateAccount, canEditAccount } from '../admin/accounts.js?v=7.0';
-import { SIZE, TEST_PREFIX } from '../config.js?v=7.0';
-import { go, loadView, refreshList } from './navigation.js?v=7.0';
-import { canChangeRecordStatus, canExecuteRecord, canReturnPending, isOps, isAdmin, isManagement, me } from './permissions.js?v=7.0';
-import { state } from './state.js?v=7.0';
-import { hidePrivate, readPrivate } from '../services/addresses.js?v=7.0';
-import { getRows, request, rpc } from '../services/api.js?v=7.0';
-import { clearSession, ensureToken, mfa } from '../services/auth.js?v=7.0';
-import { exportCsv, lookupClients, readClient, returnPending, saveEvent } from '../services/data.js?v=7.0';
-import { $ } from '../utils/formatters.js?v=7.0';
-import { render, renderLogin } from '../views/layout.js?v=7.0';
+import { createAccount, updateAccount, canEditAccount } from '../admin/accounts.js?v=7.0.1';
+import { SIZE, TEST_PREFIX } from '../config.js?v=7.0.1';
+import { go, loadView, refreshList } from './navigation.js?v=7.0.1';
+import { canChangeRecordStatus, canExecuteRecord, canReturnPending, isOps, isAdmin, isManagement, me } from './permissions.js?v=7.0.1';
+import { state } from './state.js?v=7.0.1';
+import { hidePrivate, readPrivate } from '../services/addresses.js?v=7.0.1';
+import { getRows, request, rpc } from '../services/api.js?v=7.0.1';
+import { clearSession, ensureToken, mfa } from '../services/auth.js?v=7.0.1';
+import { exportCsv, lookupClients, readClient, returnPending, saveEvent } from '../services/data.js?v=7.0.1';
+import { $ } from '../utils/formatters.js?v=7.0.1';
+import { render, renderLogin } from '../views/layout.js?v=7.0.1';
 
 export async function run(fn) {
     if (state.busy)
@@ -269,6 +270,7 @@ function handleChange(e) {
     if (state.busy || !state.user)
         return;
     let k = e.target.id, v = e.target.value;
+    if (k === 'personal-theme') { setThemeMode(v); return; }
     if (k === 'admin-status' && isAdmin()) {
         if (!['','pendente','em_andamento','concluido'].includes(v)) return;
         state.admin.status = v; state.admin.offset = 0;

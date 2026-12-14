@@ -1,7 +1,7 @@
 /** Transporte HTTP e chamadas RPC autenticadas. */
-import { PUBLIC_KEY, REQUEST_TIMEOUT_MS, SIZE, URL_DB } from '../config.js?v=7.0';
-import { state } from '../core/state.js?v=7.0';
-import { ensureToken } from './auth.js?v=7.0';
+import { PUBLIC_KEY, REQUEST_TIMEOUT_MS, SIZE, URL_DB } from '../config.js?v=7.0.1';
+import { state } from '../core/state.js?v=7.0.1';
+import { ensureToken } from './auth.js?v=7.0.1';
 
 export async function request(path, { method = 'GET', body, headers = {}, auth = true } = {}) {
     const h = { apikey: PUBLIC_KEY, 'Content-Type': 'application/json', ...headers };

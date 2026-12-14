@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loginAndLoad } from '../js/core/startup.js?v=7.0';
-import { clearSession } from '../js/services/auth.js?v=7.0';
-import { state } from '../js/core/state.js?v=7.0';
-import { allowedPage } from '../js/core/permissions.js?v=7.0';
+import { loginAndLoad } from '../js/core/startup.js?v=7.0.1';
+import { clearSession } from '../js/services/auth.js?v=7.0.1';
+import { state } from '../js/core/state.js?v=7.0.1';
+import { allowedPage } from '../js/core/permissions.js?v=7.0.1';
 const root={innerHTML:''};
 globalThis.document={querySelector:()=>root,querySelectorAll:()=>[]};
 const people=['operacional','supervisor','administrador','superadministrador'].map(role=>({id:role,name:role,role,active:true}));
@@ -30,7 +30,7 @@ for(const [r,title] of [['operacional','Visão geral da operação'],['superviso
     await loginAndLoad('teste@example.invalid','fake-password');
     assert.equal(state.user,r);assert.match(root.innerHTML,new RegExp(title));
     assert.equal(calls.length,2);assert.equal(calls[0].authorization,undefined);
-    assert.match(state.loginTiming,/2 requisição/);assert.match(root.innerHTML,/Desempenho do login/);
+    assert.match(state.loginTiming,/2 requisição/);assert.match(root.innerHTML,/Desempenho do login/);assert.match(root.innerHTML,/id="personal-theme"/);
     assert.equal(allowedPage('admin-clientes'),r==='administrador');
     if(r==='superadministrador') assert.doesNotMatch(root.innerHTML,/Cliente fictício/);
     else assert.match(root.innerHTML,/Cliente fictício/);

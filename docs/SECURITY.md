@@ -43,3 +43,7 @@ A função go65_branding publica somente os oito campos da marca; a tabela priva
 ## 7.0 — Inicialização
 
 `go70_bootstrap()` é SECURITY INVOKER, não aceita parâmetros de identidade, exige o perfil ativo de auth.uid() e preserva RLS e grants das tabelas. O administrador e superadministrador utilizam as RPCs administrativas anteriores, que revalidam o papel. Nenhum endereço privado, e-mail de cliente ou token é acrescentado ao payload inicial. As métricas ficam apenas em memória. Verifique autorização de cada papel e rejeição de contas inativas e anon no banco de homologação; 24B verifica apenas metadados de segurança.
+
+## 7.0.1 — Preferência de aparência
+
+A única informação adicionada ao localStorage é a escolha local de tema (`light` ou `dark`), com chave por caminho da instalação. O modo automático remove a chave. Nenhum token, identificação de usuário, dado de cliente ou endereço é persistido. O campo legado `theme` da RPC de marca é ignorado para a aparência. As permissões do banco não foram modificadas.
