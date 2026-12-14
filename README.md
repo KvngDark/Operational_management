@@ -1,6 +1,6 @@
-# Gestão Operacional 6.3.4
+# Gestão Operacional 6.5
 
-Aplicação web responsiva para gestão de clientes, atendimentos e ocorrências. A versão 6.3.4 torna o relato da conclusão opcional e mostra relatos recentes de outras visitas autorizadas, preservando a execução pelo supervisor e os recursos administrativos. Cada instalação tem um site e um projeto Supabase próprios, sem `company_id`.
+Aplicação web responsiva para gestão de clientes, atendimentos e ocorrências. A versão 6.5 adiciona identidade visual da instalação à base restaurada 6.3.4. Preserva os quatro perfis padrão, relatos opcionais, gráficos e fichas. Cada instalação tem um site e um projeto Supabase próprios, sem `company_id`.
 
 ## Funcionalidades
 
@@ -23,6 +23,7 @@ js/core/               # Estado, permissões, navegação e ações
 js/services/           # API, autenticação, consultas e dados
 js/views/              # Telas e componentes HTML
 js/admin/              # Painel da empresa e indicadores de funcionários
+js/branding/           # Configuração pública, validação e prévia da identidade
 js/superadmin/         # Painel técnico da instalação
 js/utils/              # Formatação e escape de HTML
 tests/                 # Testes automatizados sem rede
@@ -77,6 +78,12 @@ Publique o index.html, a pasta js e os estilos juntos. As URLs de todos os módu
 
 Antes de publicar, aplique a migração privada 19_execucao_supervisor.sql após as migrações 18A–18D. Não é necessário republicar a Edge Function de contas. A operação continua em homologação com clientes identificados por `[TESTE GO]`. Os 24 testes de frontend utilizam API simulada; valide RLS e RPC no banco de testes.
 
-## Atualização 6.3.4
+## Atualização 6.3.4 (histórico)
 
 Execute a migração privada 20_relato_atendimento_opcional.sql após a 19 e antes de publicar o site. Ela mantém as permissões e a justificativa das ocorrências; apenas a conclusão de atendimentos pelo supervisor passa a aceitar texto vazio. Os novos relatos preenchidos aparecem na linha do tempo e até 10 relatos de outras visitas ao mesmo cliente são disponibilizados ao supervisor responsável pelo chamado aberto na tela. Justificativas antigas não são compartilhadas automaticamente como relatos. Não é necessário republicar a Edge Function.
+
+## Atualização 6.5
+
+Execute a migração privada 23 e sua verificação 23B antes de publicar. O administrador acessa Configurações → Identidade visual. Nome, empresa, boas-vindas, três cores, tema e logotipo são compartilhados por toda a instalação. O logotipo também é o favicon e aparece no relatório impresso/PDF; o CSV continua com o formato anterior. A prévia não grava nada; salvar aplica as alterações. Outras sessões recebem a identidade ao recarregar ou atualizar. Sem configurações disponíveis, o site usa a última marca em memória ou a padrão. Somente o administrador ativo pode salvar.
+
+Nunca use dados privados na marca: ela é consultável antes do login. Não publique SQLs ou chaves secretas no repositório.

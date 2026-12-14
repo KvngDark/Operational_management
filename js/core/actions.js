@@ -1,15 +1,17 @@
+import { saveBranding, loadBranding } from '../branding/service.js?v=6.5';
+import { formBranding, previewBranding, resetBrandForm } from '../branding/views.js?v=6.5';
 /** Controladores de eventos da interface e submissão dos formulários. */
-import { createAccount, updateAccount, canEditAccount } from '../admin/accounts.js?v=6.3.4';
-import { SIZE, TEST_PREFIX } from '../config.js?v=6.3.4';
-import { go, loadView, refreshList } from './navigation.js?v=6.3.4';
-import { canChangeRecordStatus, canExecuteRecord, canReturnPending, isOps, isAdmin, isManagement, me } from './permissions.js?v=6.3.4';
-import { state } from './state.js?v=6.3.4';
-import { hidePrivate, readPrivate } from '../services/addresses.js?v=6.3.4';
-import { getRows, request, rpc } from '../services/api.js?v=6.3.4';
-import { acceptSession, clearSession, ensureToken, mfa, resetIdle } from '../services/auth.js?v=6.3.4';
-import { exportCsv, loadProfiles, lookupClients, readClient, returnPending, saveEvent } from '../services/data.js?v=6.3.4';
-import { $ } from '../utils/formatters.js?v=6.3.4';
-import { render, renderLogin } from '../views/layout.js?v=6.3.4';
+import { createAccount, updateAccount, canEditAccount } from '../admin/accounts.js?v=6.5';
+import { SIZE, TEST_PREFIX } from '../config.js?v=6.5';
+import { go, loadView, refreshList } from './navigation.js?v=6.5';
+import { canChangeRecordStatus, canExecuteRecord, canReturnPending, isOps, isAdmin, isManagement, me } from './permissions.js?v=6.5';
+import { state } from './state.js?v=6.5';
+import { hidePrivate, readPrivate } from '../services/addresses.js?v=6.5';
+import { getRows, request, rpc } from '../services/api.js?v=6.5';
+import { acceptSession, clearSession, ensureToken, mfa, resetIdle } from '../services/auth.js?v=6.5';
+import { exportCsv, loadProfiles, lookupClients, readClient, returnPending, saveEvent } from '../services/data.js?v=6.5';
+import { $ } from '../utils/formatters.js?v=6.5';
+import { render, renderLogin } from '../views/layout.js?v=6.5';
 
 export async function run(fn) {
     if (state.busy)
@@ -53,6 +55,11 @@ export function preserveDraft() {
 }
 
 function handleClick(e) {
+    if (!state.busy && isAdmin() && state.page==='configuracoes') {
+        const form=e.target.closest('#branding-form');
+        if(form && e.target.closest('#brand-preview-button')) { void previewBranding(form); return; }
+        if(form && e.target.closest('#brand-default-button')) { void resetBrandForm(form); return; }
+    }
     let b = e.target.closest('[data-action]');
     if (!b || state.busy || !state.user || b.disabled)
         return;
@@ -199,6 +206,7 @@ function handleClick(e) {
             render();
         }
         else if (a === 'refresh') {
+            if(!(isManagement() && state.page==='configuracoes')) await loadBranding();
             hidePrivate();
             state.summaryCache = null;
             await loadView();
@@ -358,6 +366,11 @@ function handleSubmit(e) {
     }
     if (!state.user)
         return;
+    if (id === 'branding-form') {
+        if(!isAdmin() || state.page!=='configuracoes') return;
+        run(async()=>{ await saveBranding(await formBranding(f)); state.note='Identidade visual salva para toda a empresa.'; render(); });
+        return;
+    }
     if (id === 'change-password') {
         run(async () => {
             const password = String(f.password || '');

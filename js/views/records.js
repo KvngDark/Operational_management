@@ -1,8 +1,8 @@
 /** Listagem e detalhes de atendimentos e ocorrências. */
-import { canChangeRecordStatus, canExecuteRecord, canReturnPending, clientName, isOps, name, visibleRecords } from '../core/permissions.js?v=6.3.4';
-import { state } from '../core/state.js?v=6.3.4';
-import { date, esc, kinds } from '../utils/formatters.js?v=6.3.4';
-import { addressPanel, btn, cityLabel, field, filterbar, heading, pager, panel, pill, table, timeline } from './components.js?v=6.3.4';
+import { canChangeRecordStatus, canExecuteRecord, canReturnPending, clientName, isOps, name, visibleRecords } from '../core/permissions.js?v=6.5';
+import { state } from '../core/state.js?v=6.5';
+import { date, esc, kinds } from '../utils/formatters.js?v=6.5';
+import { addressPanel, btn, cityLabel, field, filterbar, heading, pager, panel, pill, table, timeline } from './components.js?v=6.5';
 
 export function filtered() {
     return state.data.records;

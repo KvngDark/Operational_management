@@ -1,10 +1,11 @@
+import { brandingView } from '../branding/views.js?v=6.5';
 /** Painel da empresa, perfis individuais e acompanhamento de atendimentos. */
-import { accountRoles, canEditAccount } from './accounts.js?v=6.3.4';
-import { statusCharts, activityChart } from './charts.js?v=6.3.4';
-import { state } from '../core/state.js?v=6.3.4';
-import { SIZE } from '../config.js?v=6.3.4';
-import { date, esc, eventLabel, statuses, roleLabel } from '../utils/formatters.js?v=6.3.4';
-import { btn, empty, heading, panel, pill } from '../views/components.js?v=6.3.4';
+import { accountRoles, canEditAccount } from './accounts.js?v=6.5';
+import { statusCharts, activityChart } from './charts.js?v=6.5';
+import { state } from '../core/state.js?v=6.5';
+import { SIZE } from '../config.js?v=6.5';
+import { date, esc, eventLabel, statuses, roleLabel } from '../utils/formatters.js?v=6.5';
+import { btn, empty, heading, panel, pill } from '../views/components.js?v=6.5';
 
 const table = (headers, rows) => rows.length ? `<div class="tablewrap"><table><thead><tr>${headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : empty();
 const td = value => `<td>${esc(value)}</td>`;
@@ -49,6 +50,4 @@ export function adminRecord() {
     const history = r.history.map(e => `<div class="admin-event"><div><strong>${esc(eventLabel(e.event_type, e.is_visit_report))}</strong> <span class="muted">${esc(date(e.created_at))}</span></div><small>${esc(e.actor_name)} · ${esc(roleLabel(e.actor_role))}</small><p>${esc(e.body)}</p>${e.old_status && e.new_status ? `<div>${pill(e.old_status)} → ${pill(e.new_status)}</div>` : ''}</div>`).join('');
     return heading('Detalhes do atendimento', 'Consulta administrativa · sem alteração do registro original.',btn('Voltar','admin-back') + (r.client_id ? btn('Ficha do cliente','admin-client:' + r.client_id) : '')) + panel(r.client_name, `<div class="panelbody"><div class="admin-meta">${pill(r.status)}<span>${esc([r.city,r.state].filter(Boolean).join(' / '))}</span><span>Supervisor: ${esc(r.supervisor_name)}</span><span>Autor: ${esc(r.author_name)}</span><span>Criado: ${esc(date(r.created_at))}</span>${r.closed_at?`<span>Concluído: ${esc(date(r.closed_at))}</span>`:''}</div><h3>Descrição</h3><p class="admin-description">${esc(r.description)}</p></div>`) + panel('Histórico', `<div class="panelbody">${history || empty()}</div>${pagination(true)}`);
 }
-export function adminSettings() {
-    return heading('Configurações', 'Estrutura preparada para as próximas etapas de personalização.') + panel('Esta instalação', `<div class="panelbody"><p>Banco exclusivo da empresa · versão 6.3.4</p><p>Identidade visual, funções personalizadas e módulos serão liberados nas próximas versões.</p><p class="muted">Gerencie contas e funções na área de Funcionários. Personalização visual e permissões específicas serão implementadas nas próximas etapas.</p></div>`);
-}
+export function adminSettings() { return brandingView(); }

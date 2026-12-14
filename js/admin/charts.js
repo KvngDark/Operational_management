@@ -1,5 +1,5 @@
 /** Gráficos nativos, responsivos, sem CDN ou bibliotecas externas. */
-import { esc } from '../utils/formatters.js?v=6.3.4';
+import { esc } from '../utils/formatters.js?v=6.5';
 
 const numeric = value => Math.max(0, Number.isFinite(Number(value)) ? Number(value) : 0);
 const fmt = value => numeric(value).toLocaleString('pt-BR');

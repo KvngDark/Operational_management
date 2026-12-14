@@ -35,3 +35,7 @@ A migração 19 verifica no banco o perfil ativo, o responsável pelo atendiment
 ## 6.3.4 — Relatos de atendimento
 
 A migração 20 mantém as verificações e bloqueios da 19. Marca somente novos relatos preenchidos de conclusão e fornece uma RPC de leitura limitada a 10 relatos de outros atendimentos do mesmo cliente, não arquivados, quando o usuário é o supervisor ativo responsável pelo chamado consultado. Não libera o restante do histórico de outros supervisores. Conclusões sem relato mantêm evento de auditoria; ocorrências continuam exigindo justificativa. Homologue a negativa de acesso usando um chamado de outro supervisor e uma conta desativada, e valide o acesso a visitas anteriores em um cliente de teste.
+
+## 6.5 — Identidade visual
+
+A função go65_branding publica somente os oito campos da marca; a tabela privada não tem privilégios diretos de anon/authenticated. A função go65_save_branding requer administrador ativo, valida JSON, cores, tamanhos, cabeçalho e dimensões PNG. Imagens aceitas na interface são reencodificadas para PNG até 192 px; não há SVG, URL de terceiros ou HTML fornecido pelo usuário. Identidade não é informação confidencial. A verificação 23B é estrutural; teste autorização no banco real.

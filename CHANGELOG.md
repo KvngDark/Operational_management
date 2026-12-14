@@ -1,3 +1,10 @@
+# 6.5 — Identidade visual
+
+- Base restaurada 6.3.4, sem funções personalizadas.
+- Configuração de nome, empresa, logotipo/favicon, cores de botões, menu, tema e boas-vindas. Prévia isolada e restauração do padrão.
+- Leitura pública exclusivamente da marca; gravação restrita ao administrador ativo via RPC. Validação de texto, cores e PNG; nenhum recurso externo adicionado à CSP.
+- 30 testes automatizados aprovados (API simulada). Chromium bloqueado por política do ambiente; SQL não executado no Supabase remoto.
+
 # 6.3.4 — Relato opcional de atendimento
 
 - Conclusão de atendimento com ou sem relato; motivo de pendência continua obrigatório.

@@ -1,9 +1,10 @@
+import { loadBranding } from '../branding/service.js?v=6.5';
 /** Consultas administrativas. Os papéis são revalidados pelas RPCs. */
-import { SIZE } from '../config.js?v=6.3.4';
-import { state } from '../core/state.js?v=6.3.4';
-import { readPrivate, setPrivate } from '../services/addresses.js?v=6.3.4';
-import { rpc } from '../services/api.js?v=6.3.4';
-import { isAdmin, isSuperAdmin } from '../core/permissions.js?v=6.3.4';
+import { SIZE } from '../config.js?v=6.5';
+import { state } from '../core/state.js?v=6.5';
+import { readPrivate, setPrivate } from '../services/addresses.js?v=6.5';
+import { rpc } from '../services/api.js?v=6.5';
+import { isAdmin, isSuperAdmin } from '../core/permissions.js?v=6.5';
 
 export function resetAdmin() {
     state.admin = { summary: {}, people: [], records: [], detail: null, client: null, clients: [], offset: 0, historyOffset: 0, more: false, historyMore: false, search: '', createUser: false, editUser: '', status: '', employee: '' };
@@ -13,7 +14,7 @@ export async function loadAdminView() {
     const a = state.admin;
     const page = state.page;
     if (!isAdmin() && !isSuperAdmin()) throw Error('Sem permissão administrativa.');
-    if (page === 'configuracoes') return;
+    if (page === 'configuracoes') { await loadBranding(); return; }
     if (isSuperAdmin()) {
         if (page === 'dashboard') a.summary = await rpc('go62_platform', {});
         else if (page === 'administradores') await loadPeople(a);
