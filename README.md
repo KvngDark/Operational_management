@@ -1,8 +1,10 @@
-# Gestão Operacional 6.3.4
+# Gestão Operacional 6.4.0
 
-Aplicação web responsiva para gestão de clientes, atendimentos e ocorrências. A versão 6.3.4 torna o relato da conclusão opcional e mostra relatos recentes de outras visitas autorizadas, preservando a execução pelo supervisor e os recursos administrativos. Cada instalação tem um site e um projeto Supabase próprios, sem `company_id`.
+Aplicação web responsiva para gestão de clientes, atendimentos e ocorrências. A versão 6.4 permite ao administrador definir funções personalizadas para a equipe, selecionando as ações permitidas dentro dos perfis base. Mantém o relato opcional e os recursos administrativos da 6.3.4. Cada instalação tem um site e um projeto Supabase próprios, sem `company_id`.
 
 ## Funcionalidades
+
+- Funções personalizadas: o administrador cria, edita, exclui funções sem vínculos e vincula funcionários com perfil base compatível. As 14 permissões configuráveis são de escrita/execução, distribuídas em 10 para operacional e 4 para supervisor; leitura e perfis administrativos permanecem fixos.
 
 - Superadministrador: painel técnico com contagem de contas, lista, criação e edição de administradores e área inicial de configurações. Uma conta por instalação; não consulta dados de clientes pelo painel.
 - Administrador: indicadores gerais de atendimentos, filtros de status, lista de funcionários, painel individual, detalhes e histórico dos atendimentos. Carteira de clientes com pesquisa, ficha, autor do cadastro, contatos e gráficos de atendimentos. Gráficos interativos por status; cadastro, edição de nome/função e desativação/reativação de contas operacionais, supervisores e outros administradores.
@@ -67,7 +69,7 @@ O GitHub Pages deve apontar para a branch `main`, pasta `/ (root)`, com HTTPS ob
 
 Versão de homologação. Foram preservadas as restrições de dados fictícios com prefixo `[TESTE GO]`, inclusive nas operações de cadastro e alteração. A atualização não habilita uso de dados reais. Não publique chaves secretas, senhas, exportações do banco, migrações SQL privadas ou dados de clientes.
 
-Os 22 testes automatizados locais do front-end com API simulada verificam os fluxos anteriores, gráficos, gerenciamento de contas e fichas de clientes. O navegador automatizado bloqueou a navegação de teste. As migrações 18A–18D ainda precisam ser executadas e homologadas no banco remoto. Consulte o roteiro de homologação antes de usar dados reais.
+Os 30 testes automatizados locais do front-end com API simulada verificam os fluxos anteriores e as novas funções personalizadas. A navegação no navegador automatizado foi bloqueada pela política do ambiente. As migrações 21A–21F precisam ser homologadas no banco remoto. Consulte o roteiro de homologação antes de usar dados reais.
 
 ## Correção 6.3.1
 
@@ -80,3 +82,15 @@ Antes de publicar, aplique a migração privada 19_execucao_supervisor.sql após
 ## Atualização 6.3.4
 
 Execute a migração privada 20_relato_atendimento_opcional.sql após a 19 e antes de publicar o site. Ela mantém as permissões e a justificativa das ocorrências; apenas a conclusão de atendimentos pelo supervisor passa a aceitar texto vazio. Os novos relatos preenchidos aparecem na linha do tempo e até 10 relatos de outras visitas ao mesmo cliente são disponibilizados ao supervisor responsável pelo chamado aberto na tela. Justificativas antigas não são compartilhadas automaticamente como relatos. Não é necessário republicar a Edge Function.
+
+## Atualização 6.4 — funções e permissões
+
+Execute os scripts privados 21A–21E (nessa ordem) após a migração 20 e confira 21F. Publique todos os arquivos deste pacote, com o marcador de cache 6.4.0. Não é necessário atualizar a Edge Function.
+
+1. Admin → Funções → Nova função. Escolha Operacional ou Supervisor, nome e ações permitidas.
+2. Admin → Funcionários → Permissões. Selecione a função compatível e salve. A opção padrão restaura todas as ações do perfil base.
+3. O funcionário já existente recebe a função; a interface atualiza as permissões ao navegar ou atualizar os dados. O banco verifica as ações de escrita por triggers nas tabelas, inclusive chamadas RPC e REST existentes. A função não muda o escopo de leitura nem concede acesso administrativo.
+4. Para novas contas, crie pelo fluxo existente, vincule a função e só então entregue as credenciais. A criação e vinculação ainda não são uma única operação.
+5. Para mudar o perfil base, desvincule primeiro a função; para excluir uma função, desvincule todos os usuários. As alterações de funções são auditadas em tabela privada.
+
+A instalação é incremental. Faça backup e use contas de homologação; não aplique scripts antigos que substituam as funções de segurança. Não execute os SQLs da arquitetura multiempresa descartada.

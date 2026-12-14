@@ -1,8 +1,8 @@
 /** Formulários modais. */
-import { me } from '../core/permissions.js?v=6.3.4';
-import { state } from '../core/state.js?v=6.3.4';
-import { esc, kinds } from '../utils/formatters.js?v=6.3.4';
-import { btn, field, options } from './components.js?v=6.3.4';
+import { me } from '../core/permissions.js?v=6.4.0';
+import { state } from '../core/state.js?v=6.4.0';
+import { esc, kinds } from '../utils/formatters.js?v=6.4.0';
+import { btn, field, options } from './components.js?v=6.4.0';
 
 export function dialogHtml() {
     if (!state.modal)
