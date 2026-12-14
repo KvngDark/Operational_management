@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaults,normalize,palette,foreground,validLogo} from '../js/branding/model.js?v=6.5';
-import {branding,brandingError,loadBranding,saveBranding} from '../js/branding/service.js?v=6.5';
-import {brandingView,formBranding} from '../js/branding/views.js?v=6.5';
-import {state} from '../js/core/state.js?v=6.5';
-import {allowedPage} from '../js/core/permissions.js?v=6.5';
+import {defaults,normalize,palette,foreground,validLogo} from '../js/branding/model.js?v=7.0';
+import {branding,brandingError,loadBranding,saveBranding} from '../js/branding/service.js?v=7.0';
+import {brandingView,formBranding} from '../js/branding/views.js?v=7.0';
+import {state} from '../js/core/state.js?v=7.0';
+import {allowedPage} from '../js/core/permissions.js?v=7.0';
 
 test('Marca: valida cores, tema e imagens; rejeita URL, SVG e CSS injetado',()=>{
  const b=normalize({primary:'red;display:none',menu:'#ABCDEF',theme:'unknown',logo:'https://example.com/logo.svg'});

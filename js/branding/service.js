@@ -1,5 +1,5 @@
-import { request, rpc } from '../services/api.js?v=6.5';
-import { normalize, defaults, palette } from './model.js?v=6.5';
+import { request, rpc } from '../services/api.js?v=7.0';
+import { normalize, defaults, palette } from './model.js?v=7.0';
 export let branding = normalize(defaults);
 export let brandingError = '';
 let revision=0;
@@ -9,7 +9,7 @@ export function applyBranding() {
     const root=document.documentElement;
     root.dataset.theme=branding.theme;
     for(const [k,v] of Object.entries(palette(branding))) root.style.setProperty(k,v);
-    document.title=branding.system_name+' · Gestão Operacional 6.5';
+    document.title=branding.system_name+' · Gestão Operacional 7.0';
     for(const node of document.querySelectorAll('[data-brand-name]')) node.textContent=branding.system_name;
     for(const node of document.querySelectorAll('[data-brand-company]')) node.textContent=branding.company_name;
     for(const node of document.querySelectorAll('[data-brand-login]')) node.textContent=branding.login_title;

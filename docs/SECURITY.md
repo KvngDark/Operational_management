@@ -39,3 +39,7 @@ A migração 20 mantém as verificações e bloqueios da 19. Marca somente novos
 ## 6.5 — Identidade visual
 
 A função go65_branding publica somente os oito campos da marca; a tabela privada não tem privilégios diretos de anon/authenticated. A função go65_save_branding requer administrador ativo, valida JSON, cores, tamanhos, cabeçalho e dimensões PNG. Imagens aceitas na interface são reencodificadas para PNG até 192 px; não há SVG, URL de terceiros ou HTML fornecido pelo usuário. Identidade não é informação confidencial. A verificação 23B é estrutural; teste autorização no banco real.
+
+## 7.0 — Inicialização
+
+`go70_bootstrap()` é SECURITY INVOKER, não aceita parâmetros de identidade, exige o perfil ativo de auth.uid() e preserva RLS e grants das tabelas. O administrador e superadministrador utilizam as RPCs administrativas anteriores, que revalidam o papel. Nenhum endereço privado, e-mail de cliente ou token é acrescentado ao payload inicial. As métricas ficam apenas em memória. Verifique autorização de cada papel e rejeição de contas inativas e anon no banco de homologação; 24B verifica apenas metadados de segurança.

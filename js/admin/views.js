@@ -1,11 +1,11 @@
-import { brandingView } from '../branding/views.js?v=6.5';
+import { brandingView } from '../branding/views.js?v=7.0';
 /** Painel da empresa, perfis individuais e acompanhamento de atendimentos. */
-import { accountRoles, canEditAccount } from './accounts.js?v=6.5';
-import { statusCharts, activityChart } from './charts.js?v=6.5';
-import { state } from '../core/state.js?v=6.5';
-import { SIZE } from '../config.js?v=6.5';
-import { date, esc, eventLabel, statuses, roleLabel } from '../utils/formatters.js?v=6.5';
-import { btn, empty, heading, panel, pill } from '../views/components.js?v=6.5';
+import { accountRoles, canEditAccount } from './accounts.js?v=7.0';
+import { statusCharts, activityChart } from './charts.js?v=7.0';
+import { state } from '../core/state.js?v=7.0';
+import { SIZE } from '../config.js?v=7.0';
+import { date, esc, eventLabel, statuses, roleLabel } from '../utils/formatters.js?v=7.0';
+import { btn, empty, heading, panel, pill } from '../views/components.js?v=7.0';
 
 const table = (headers, rows) => rows.length ? `<div class="tablewrap"><table><thead><tr>${headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : empty();
 const td = value => `<td>${esc(value)}</td>`;

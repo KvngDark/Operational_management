@@ -1,17 +1,18 @@
-import { saveBranding, loadBranding } from '../branding/service.js?v=6.5';
-import { formBranding, previewBranding, resetBrandForm } from '../branding/views.js?v=6.5';
+import { loginAndLoad } from './startup.js?v=7.0';
+import { saveBranding, loadBranding } from '../branding/service.js?v=7.0';
+import { formBranding, previewBranding, resetBrandForm } from '../branding/views.js?v=7.0';
 /** Controladores de eventos da interface e submissão dos formulários. */
-import { createAccount, updateAccount, canEditAccount } from '../admin/accounts.js?v=6.5';
-import { SIZE, TEST_PREFIX } from '../config.js?v=6.5';
-import { go, loadView, refreshList } from './navigation.js?v=6.5';
-import { canChangeRecordStatus, canExecuteRecord, canReturnPending, isOps, isAdmin, isManagement, me } from './permissions.js?v=6.5';
-import { state } from './state.js?v=6.5';
-import { hidePrivate, readPrivate } from '../services/addresses.js?v=6.5';
-import { getRows, request, rpc } from '../services/api.js?v=6.5';
-import { acceptSession, clearSession, ensureToken, mfa, resetIdle } from '../services/auth.js?v=6.5';
-import { exportCsv, loadProfiles, lookupClients, readClient, returnPending, saveEvent } from '../services/data.js?v=6.5';
-import { $ } from '../utils/formatters.js?v=6.5';
-import { render, renderLogin } from '../views/layout.js?v=6.5';
+import { createAccount, updateAccount, canEditAccount } from '../admin/accounts.js?v=7.0';
+import { SIZE, TEST_PREFIX } from '../config.js?v=7.0';
+import { go, loadView, refreshList } from './navigation.js?v=7.0';
+import { canChangeRecordStatus, canExecuteRecord, canReturnPending, isOps, isAdmin, isManagement, me } from './permissions.js?v=7.0';
+import { state } from './state.js?v=7.0';
+import { hidePrivate, readPrivate } from '../services/addresses.js?v=7.0';
+import { getRows, request, rpc } from '../services/api.js?v=7.0';
+import { clearSession, ensureToken, mfa } from '../services/auth.js?v=7.0';
+import { exportCsv, lookupClients, readClient, returnPending, saveEvent } from '../services/data.js?v=7.0';
+import { $ } from '../utils/formatters.js?v=7.0';
+import { render, renderLogin } from '../views/layout.js?v=7.0';
 
 export async function run(fn) {
     if (state.busy)
@@ -350,12 +351,7 @@ function handleSubmit(e) {
         run(async () => {
             state.loginMessage = '';
             try {
-                let { out } = await request('/auth/v1/token?grant_type=password', { method: 'POST', auth: false, body: { email: f.email, password: f.password } });
-                acceptSession(out);
-                await ensureToken();
-                await loadProfiles();
-                await go('dashboard');
-                resetIdle();
+                await loginAndLoad(f.email, f.password);
             }
             catch (e) {
                 clearSession();

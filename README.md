@@ -1,6 +1,6 @@
-# Gestão Operacional 6.5
+# Gestão Operacional 7.0
 
-Aplicação web responsiva para gestão de clientes, atendimentos e ocorrências. A versão 6.5 adiciona identidade visual da instalação à base restaurada 6.3.4. Preserva os quatro perfis padrão, relatos opcionais, gráficos e fichas. Cada instalação tem um site e um projeto Supabase próprios, sem `company_id`.
+Aplicação web responsiva para gestão de clientes, atendimentos e ocorrências. A versão 7.0 prioriza a velocidade de login sobre a base 6.5 com identidade visual. Preserva os quatro perfis padrão, relatos opcionais, gráficos e fichas. Cada instalação tem um site e um projeto Supabase próprios, sem `company_id`.
 
 ## Funcionalidades
 
@@ -68,7 +68,7 @@ O GitHub Pages deve apontar para a branch `main`, pasta `/ (root)`, com HTTPS ob
 
 Versão de homologação. Foram preservadas as restrições de dados fictícios com prefixo `[TESTE GO]`, inclusive nas operações de cadastro e alteração. A atualização não habilita uso de dados reais. Não publique chaves secretas, senhas, exportações do banco, migrações SQL privadas ou dados de clientes.
 
-Os 22 testes automatizados locais do front-end com API simulada verificam os fluxos anteriores, gráficos, gerenciamento de contas e fichas de clientes. O navegador automatizado bloqueou a navegação de teste. As migrações 18A–18D ainda precisam ser executadas e homologadas no banco remoto. Consulte o roteiro de homologação antes de usar dados reais.
+Os 36 testes locais com API simulada verificam regressões e o novo fluxo de login dos quatro perfis. O SQL 24 ainda precisa ser homologado no Supabase; não há resultado de desempenho real nem certificação de produção. Consulte o roteiro de homologação antes de usar dados reais.
 
 ## Correção 6.3.1
 
@@ -87,3 +87,7 @@ Execute a migração privada 20_relato_atendimento_opcional.sql após a 19 e ant
 Execute a migração privada 23 e sua verificação 23B antes de publicar. O administrador acessa Configurações → Identidade visual. Nome, empresa, boas-vindas, três cores, tema e logotipo são compartilhados por toda a instalação. O logotipo também é o favicon e aparece no relatório impresso/PDF; o CSV continua com o formato anterior. A prévia não grava nada; salvar aplica as alterações. Outras sessões recebem a identidade ao recarregar ou atualizar. Sem configurações disponíveis, o site usa a última marca em memória ou a padrão. Somente o administrador ativo pode salvar.
 
 Nunca use dados privados na marca: ela é consultável antes do login. Não publique SQLs ou chaves secretas no repositório.
+
+## Atualização 7.0
+
+Instale o SQL privado 24_bootstrap_login.sql e execute 24B_verificar_bootstrap.sql antes de publicar. Não é necessário alterar usuários, Edge Function, marca ou políticas RLS. As versões 6.6 a 6.9 foram suspensas. O login normal usa duas chamadas de aplicação (token e go70_bootstrap), em vez de 3 a 6 ou mais; a identidade pública carregada antes do login não entra nessa contagem. O painel **Desempenho do login** mede autenticação, consulta inicial e total até dados prontos, não a pintura final nem as requisições OPTIONS do navegador. Compare os tempos de cinco a dez logins por perfil, mesma rede e mesma base. O número anterior “Última consulta da tela” media apenas o carregamento da tela, não o login inteiro. O SQL novo é aditivo: a versão 6.5 pode ser republicada para rollback sem apagar o RPC.

@@ -1,16 +1,17 @@
 /** Transporte HTTP e chamadas RPC autenticadas. */
-import { PUBLIC_KEY, REQUEST_TIMEOUT_MS, SIZE, URL_DB } from '../config.js?v=6.5';
-import { state } from '../core/state.js?v=6.5';
-import { ensureToken } from './auth.js?v=6.5';
+import { PUBLIC_KEY, REQUEST_TIMEOUT_MS, SIZE, URL_DB } from '../config.js?v=7.0';
+import { state } from '../core/state.js?v=7.0';
+import { ensureToken } from './auth.js?v=7.0';
 
 export async function request(path, { method = 'GET', body, headers = {}, auth = true } = {}) {
     const h = { apikey: PUBLIC_KEY, 'Content-Type': 'application/json', ...headers };
     if (auth && state.session)
         h.Authorization = 'Bearer ' + state.session.access_token;
     state.calls++;
-    let res, controller = new AbortController(), timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    let res, text, controller = new AbortController(), timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
     try {
         res = await fetch(URL_DB + path, { method, headers: h, redirect: 'error', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: controller.signal, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+        text = await res.text();
     }
     catch (e) {
         throw Error(method === 'GET' ? 'Consulta indisponível. Verifique internet e tente atualizar.' : 'Resposta não confirmada. Atualize e confira antes de repetir a ação.');
@@ -18,7 +19,7 @@ export async function request(path, { method = 'GET', body, headers = {}, auth =
     finally {
         clearTimeout(timer);
     }
-    let text = await res.text(), out;
+    let out;
     try {
         out = JSON.parse(text);
     }

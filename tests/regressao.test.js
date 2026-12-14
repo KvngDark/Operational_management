@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { state } from '../js/core/state.js?v=6.5';
-import { isOps, allowedPage, canExecuteRecord, canChangeRecordStatus, canReturnPending } from '../js/core/permissions.js?v=6.5';
-import { esc } from '../js/utils/formatters.js?v=6.5';
-import { recordParams, eventParams, dayStart, dayEnd, searchValue } from '../js/services/queries.js?v=6.5';
-import { acceptSession, clearSession } from '../js/services/auth.js?v=6.5';
-import { loadProfiles, paged, saveEvent, returnPending } from '../js/services/data.js?v=6.5';
-import { go } from '../js/core/navigation.js?v=6.5';
-import { renderLogin } from '../js/views/layout.js?v=6.5';
-import { registerActions } from '../js/core/actions.js?v=6.5';
+import { state } from '../js/core/state.js?v=7.0';
+import { isOps, allowedPage, canExecuteRecord, canChangeRecordStatus, canReturnPending } from '../js/core/permissions.js?v=7.0';
+import { esc } from '../js/utils/formatters.js?v=7.0';
+import { recordParams, eventParams, dayStart, dayEnd, searchValue } from '../js/services/queries.js?v=7.0';
+import { acceptSession, clearSession } from '../js/services/auth.js?v=7.0';
+import { loadProfiles, paged, saveEvent, returnPending } from '../js/services/data.js?v=7.0';
+import { go } from '../js/core/navigation.js?v=7.0';
+import { renderLogin } from '../js/views/layout.js?v=7.0';
+import { registerActions } from '../js/core/actions.js?v=7.0';
 
 const root = { innerHTML: '', listeners: {}, addEventListener(name, fn) { this.listeners[name] = fn; } };
 globalThis.document = {

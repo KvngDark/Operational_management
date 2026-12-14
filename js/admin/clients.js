@@ -1,9 +1,9 @@
 /** Consulta de clientes pelo administrador, com contagens no banco e paginação. */
-import { SIZE } from '../config.js?v=6.5';
-import { state } from '../core/state.js?v=6.5';
-import { date, esc, roleLabel, statuses } from '../utils/formatters.js?v=6.5';
-import { addressPanel, btn, empty, heading, panel, pill } from '../views/components.js?v=6.5';
-import { statusCharts } from './charts.js?v=6.5';
+import { SIZE } from '../config.js?v=7.0';
+import { state } from '../core/state.js?v=7.0';
+import { date, esc, roleLabel, statuses } from '../utils/formatters.js?v=7.0';
+import { addressPanel, btn, empty, heading, panel, pill } from '../views/components.js?v=7.0';
+import { statusCharts } from './charts.js?v=7.0';
 
 const cell = value => `<td>${esc(value ?? '—')}</td>`;
 const info = (label,value) => `<div><div class="muted">${esc(label)}</div><strong>${esc(value || 'Não informado')}</strong></div>`;

@@ -21,6 +21,7 @@ export const state = {
     session: null,
     clientMap: new Map(),
     bench: '',
+    loginTiming: '',
     busy: false,
     loginMessage: '',
     admin: null,

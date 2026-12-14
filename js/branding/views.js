@@ -1,7 +1,7 @@
-import { esc } from '../utils/formatters.js?v=6.5';
-import { heading,panel } from '../views/components.js?v=6.5';
-import { branding, brandingError, prepareLogo, logoSrc } from './service.js?v=6.5';
-import { defaults, normalize, palette } from './model.js?v=6.5';
+import { esc } from '../utils/formatters.js?v=7.0';
+import { heading,panel } from '../views/components.js?v=7.0';
+import { branding, brandingError, prepareLogo, logoSrc } from './service.js?v=7.0';
+import { defaults, normalize, palette } from './model.js?v=7.0';
 export function brandingView() {
     const b=branding;
     const text=(key,label,max)=>`<label class="field">${label}<input name="${key}" maxlength="${max}" required value="${esc(b[key])}"></label>`;

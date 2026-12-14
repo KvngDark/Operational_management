@@ -1,3 +1,11 @@
+# 7.0 — Desempenho do login (homologação)
+
+- Base 6.5; módulos, campos personalizados, fluxos configuráveis e instalador foram suspensos.
+- Login com duas chamadas de aplicação em condições normais: autenticação e uma RPC de inicialização por perfil, com projeções limitadas e RLS existente.
+- Medição separada de autenticação e consulta inicial, em memória, e preconnect ao Supabase.
+- Timeout HTTP inclui recebimento do corpo da resposta; URLs dos módulos/CSS atualizadas para 7.0.
+- 36 testes locais com API simulada aprovados; SQL não executado no Supabase remoto, desempenho e concorrência ainda não medidos.
+
 # 6.5 — Identidade visual
 
 - Base restaurada 6.3.4, sem funções personalizadas.
