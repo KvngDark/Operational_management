@@ -1,0 +1,12 @@
+/* Painéis administrativos: reaproveitam tokens, cartões e tabelas da aplicação. */
+.admin-stat { cursor: default; text-align: left; }
+.admin-filters { display:flex; gap:12px; align-items:end; flex-wrap:wrap; padding:16px 20px; }
+.admin-filters .field { min-width: min(240px,100%); margin:0; }
+.admin-pagination { display:flex; gap:10px; justify-content:flex-end; align-items:center; padding:14px 20px; flex-wrap:wrap; }
+.admin-footnote { padding:0 20px 16px; color:var(--muted); font-size:13px; }
+.admin-meta { display:flex; align-items:center; flex-wrap:wrap; gap:12px 20px; margin-bottom:18px; }
+.admin-description, .admin-event p { white-space:pre-wrap; overflow-wrap:anywhere; }
+.admin-event { border-bottom:1px solid var(--border); padding:14px 0; }
+.admin-event:last-child { border:0; }
+.admin-event small { color:var(--muted); }
+@media(max-width:600px) { .admin-filters .field { width:100%; } .admin-pagination { justify-content:center; } }

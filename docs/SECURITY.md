@@ -16,3 +16,7 @@ Teste as duas contas, inclusive a tentativa de leitura de um chamado atribuído 
 ## Limitações desta entrega
 
 Os testes automatizados verificam o front-end usando uma API simulada. Não comprovam a segurança do banco remoto, as regras RLS, a concorrência, o desempenho real ou a renderização responsiva completa. A refatoração não implementa criptografia em nível de coluna, não altera o Supabase e não elimina todos os riscos de XSS. Revise os pontos que usam `innerHTML` e o escape de valores dinâmicos antes da produção.
+
+## Perfis administrativos (6.2)
+
+O administrador recebe acesso de leitura por RPCs com verificação explícita de perfil ativo e `search_path` fixo. A conta de superadministrador acessa contadores técnicos e a lista de administradores, não os endereços nem os atendimentos por essas RPCs. Nenhuma chave secreta é necessária no front-end. A conta técnica deve usar MFA; não é obrigatório nesta entrega. O índice único impede dois perfis de superadministrador no mesmo banco. Criação e desativação de contas pelo site ainda não foram implementadas. Não confunda a conta técnica da aplicação com o proprietário do projeto Supabase, que tem poderes adicionais.

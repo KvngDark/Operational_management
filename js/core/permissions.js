@@ -20,4 +20,12 @@ export const canReturnPending = record => me()?.role === 'supervisor' && me()?.a
     && !!record && record.kind === 'atendimento' && record.supervisor === state.user
     && record.status === 'em_andamento';
 
-export const allowedPage = p => isOps() || ['dashboard', 'atendimento'].includes(p);
+export const isAdmin = () => me()?.role === 'administrador' && me()?.active === true;
+export const isSuperAdmin = () => me()?.role === 'superadministrador' && me()?.active === true;
+export const isManagement = () => isAdmin() || isSuperAdmin();
+export const allowedPage = p => {
+    if (isAdmin()) return ['dashboard','usuarios','admin-atendimentos','admin-detalhe','configuracoes'].includes(p);
+    if (isSuperAdmin()) return ['dashboard','administradores','configuracoes'].includes(p);
+    if (isOps()) return ['dashboard','clientes','atendimento','ocorrencia','relatorios','usuarios'].includes(p);
+    return me()?.role === 'supervisor' && ['dashboard','atendimento'].includes(p);
+};

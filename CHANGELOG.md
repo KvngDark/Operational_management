@@ -1,3 +1,14 @@
+# 6.2 — Fase 2, etapas 6.0 a 6.2
+
+- Perfis administrador e superadministrador, com RPCs administrativas separadas.
+- Painel técnico e lista de administradores.
+- Dashboard geral de atendimentos e dashboard individual por funcionário, com contadores de criação, atribuição e ações.
+- Pesquisa de funcionários, paginação, filtro de status e detalhes com histórico.
+- Área inicial de configurações (sem edição nesta etapa).
+- Migrações 16A–16H, distribuídas separadamente; criação de contas ainda via Supabase.
+- Instalação por empresa, sem banco compartilhado.
+- 13 testes com API simulada; homologação remota pendente.
+
 # Histórico de versões
 
 ## 5.1.0 — Motivo da pendência

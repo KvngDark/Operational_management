@@ -41,7 +41,7 @@ A ordem `base.css` → `theme.css` → `components.css` preserva a cascata da ve
 
 ## Decisões e dívida técnica
 
-- A migração foi conservadora: mesmos endpoints e parâmetros, mesmos campos e regras de negócio. Não exige nova migração do banco após a 4.3.
+- A migração foi conservadora: mesmos endpoints e parâmetros, mesmos campos e regras de negócio. Na refatoração 5.0, não exigia migração após a 4.3; as versões 5.1 e 6.2 possuem migrações próprias.
 - Estado centralizado, mas ainda mutável. Existem dependências circulares entre navegação, serviços e apresentação, seguras para o fluxo atual porque o trabalho ocorre dentro de funções, após inicialização dos módulos. Uma etapa futura pode injetar dependências ou isolar controladores para eliminá-las.
 - Algumas funções e templates HTML permanecem extensos e há nomes herdados da versão anterior. Divida-os gradualmente, com testes de regressão. Não há migração para TypeScript nesta entrega.
 - Não há dados reais ou scripts SQL nesta distribuição. Mantenha o histórico das migrações e o contrato completo do banco em um repositório privado da empresa.
@@ -49,3 +49,9 @@ A ordem `base.css` → `theme.css` → `components.css` preserva a cascata da ve
 ## Retorno para pendente (5.1)
 
 `canReturnPending` controla a apresentação do botão. `returnPending` em `js/services/data.js` valida a entrada e chama a RPC dedicada `go51_return_pending`; o banco valida novamente e grava status e histórico atomicamente. O evento `status` guarda o motivo em `body`, sem modificar a publicação original.
+
+## Administração (6.2)
+
+`js/admin/service.js` mantém consultas separadas das telas operacionais; `js/admin/views.js` apresenta os dashboards e o histórico. `js/superadmin/views.js` apresenta dados técnicos. `css/admin.css` adiciona regras específicas. O estado administrativo fica somente em memória e é limpo ao sair. As RPCs `go62_*` revalidam o papel ativo no banco antes de ler dados. Não alteramos as RPCs operacionais. Cada empresa tem uma instalação independente; não existe `company_id`.
+
+O painel individual conta atendimentos atribuídos ou criados pela pessoa, sem duplicidade; baixas e observações são eventos cujo autor é o funcionário, inclusive em registros que não criou. Registros ou clientes arquivados são excluídos dos indicadores.

@@ -1,12 +1,13 @@
 /** Navegação, carregamento de telas e atualização paginada. */
 import { SIZE } from '../config.js';
-import { allowedPage, isOps } from './permissions.js';
+import { allowedPage, isOps, isManagement } from './permissions.js';
 import { state } from './state.js';
 import { hidePrivate, readPrivate, setPrivate } from '../services/addresses.js';
 import { getRows, pageRows } from '../services/api.js';
 import { ensureToken } from '../services/auth.js';
 import { getSummary, loadProfiles, mapEvent, mapRecord, paged, readClient, readRecord, setClients } from '../services/data.js';
 import { addSearch, clientSelect, eventParams, eventSelect, recordParams } from '../services/queries.js';
+import { loadAdminView, resetAdmin } from '../admin/service.js';
 import { render } from '../views/layout.js';
 
 export function markTiming(t, n) {
@@ -22,6 +23,12 @@ export async function loadView() {
     state.data.records = [];
     state.events = [];
     state.more = {};
+    if (isManagement()) {
+        if (!state.admin) resetAdmin();
+        await loadAdminView();
+        markTiming(t, n);
+        return;
+    }
     if (state.page === 'dashboard' && !isOps()) {
         let [s, a] = await Promise.all([getSummary(), getRows('records', { ...recordParams({ kind: 'atendimento', filters: false }), limit: 4 })]);
         state.summary = s;
@@ -78,6 +85,7 @@ export async function go(p, d = '', preset = '', restore = null) {
     if (!allowedPage(p))
         throw Error('Sem permissão.');
     hidePrivate();
+    if (isManagement()) { resetAdmin(); state.adminReturn = null; }
     state.page = p;
     state.detail = d;
     state.query = state.supervisor = state.from = state.to = state.type = state.actor = state.city = state.cityUF = '';

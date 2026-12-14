@@ -46,3 +46,7 @@ Não use `git add .` sem verificar o conteúdo, e não force o push. Em caso de 
 ## Transferência para outro mantenedor
 
 Entregue acesso administrativo autorizado ao repositório e ambiente de homologação; documentação privada de dados, migrações, RLS, RPCs e backups; histórico de alterações; credenciais por canal seguro e de forma individual; processo de suporte, publicação e recuperação. Não compartilhe a chave secreta pelo Git ou por mensagens. As condições de licença, propriedade intelectual e prestação de serviços devem ser definidas pelo titular do projeto; esta entrega não escolhe uma licença em seu nome.
+
+## Versão 6.2
+
+Para modificar dashboards administrativos, use `js/admin/views.js`, `js/admin/service.js` e `js/superadmin/views.js`. Qualquer mudança de autorização deve ser feita também nas RPCs SQL privadas. Para replicar o produto, configure a URL e a chave publicável em `js/config.js` e a mesma origem em `connect-src` do `index.html`; use um Supabase independente por cliente. Ainda não existe instalador de implantação do zero.

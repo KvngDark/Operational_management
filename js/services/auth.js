@@ -85,6 +85,8 @@ export function clearSession() {
     state.city = state.cityUF = '';
     state.cityExact = false;
     state.recordReturn = null;
+    state.admin = null;
+    state.adminReturn = null;
     state.summary = {};
     state.events = [];
     state.offsets = { clients: 0, records: 0, events: 0 };

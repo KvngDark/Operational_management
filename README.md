@@ -1,8 +1,11 @@
-# Gestão Operacional 5.1
+# Gestão Operacional 6.2
 
-Aplicação web responsiva para gestão de clientes, atendimentos e ocorrências. A versão 5.1 mantém a estrutura modular da 5.0 e permite ao supervisor retornar um atendimento próprio em andamento para pendente, com motivo obrigatório e registro no histórico.
+Aplicação web responsiva para gestão de clientes, atendimentos e ocorrências. A versão 6.2 mantém a operação da 5.1 e acrescenta dois perfis administrativos e seus painéis. Cada instalação tem um site e um projeto Supabase próprios, sem `company_id`.
 
 ## Funcionalidades
+
+- Superadministrador: painel técnico com contagem de contas, lista de administradores e área inicial de configurações. Uma conta por instalação; não consulta dados de clientes pelo painel.
+- Administrador: indicadores gerais de atendimentos, filtros de status, lista de funcionários, painel individual, detalhes e histórico dos atendimentos. Acesso de consulta; criação e edição de contas pelo painel será implementada na 6.3.
 
 - Operacional: cadastro e edição de clientes, criação de atendimentos e ocorrências, arquivamento com justificativa, observações, status, baixas e relatórios.
 - Supervisor: consulta apenas aos atendimentos atribuídos à sua conta e retorno de em andamento para pendente com justificativa de até 2000 caracteres. As demais ações de escrita continuam reservadas ao operacional.
@@ -19,6 +22,8 @@ js/config.js           # Configuração pública e constantes
 js/core/               # Estado, permissões, navegação e ações
 js/services/           # API, autenticação, consultas e dados
 js/views/              # Telas e componentes HTML
+js/admin/              # Painel da empresa e indicadores de funcionários
+js/superadmin/         # Painel técnico da instalação
 js/utils/              # Formatação e escape de HTML
 tests/                 # Testes automatizados sem rede
 docs/                  # Arquitetura, manutenção e segurança
@@ -49,7 +54,7 @@ Não é necessário `npm install`. Os testes usam a biblioteca nativa do Node e 
 
 ## Publicação
 
-O GitHub Pages deve apontar para a branch `main`, pasta `/ (root)`, com HTTPS obrigatório. Envie todos os arquivos do front-end e documentação; `index.html` não funciona isoladamente. Não há SQL nesta distribuição. O projeto pressupõe que o banco já recebeu as migrações 13A–13D (versão 4.3). Antes de publicar a 5.1, execute no Supabase o SQL privado `14_supervisor_pendencia.sql`, entregue separadamente. Não envie esse SQL ao GitHub. Faça backup e valide com contas de teste.
+O GitHub Pages deve apontar para a branch `main`, pasta `/ (root)`, com HTTPS obrigatório. Envie todos os arquivos do front-end e documentação; `index.html` não funciona isoladamente. Não há SQL nesta distribuição. O projeto pressupõe que o banco já recebeu as migrações 13A–13D e 14 (versão 5.1). Antes de publicar a 6.2, aplique as migrações privadas 16A–16F, crie as duas contas de homologação em Authentication e execute 16G e 16H, conforme manual do pacote de banco. Não execute os SQLs 15 da arquitetura multiempresa descartada. Faça backup e valide com contas de teste.
 
 ## Documentação
 
@@ -62,4 +67,4 @@ O GitHub Pages deve apontar para a branch `main`, pasta `/ (root)`, com HTTPS ob
 
 Versão de homologação. Foram preservadas as restrições de dados fictícios com prefixo `[TESTE GO]`, inclusive nas operações de cadastro e alteração. A atualização não habilita uso de dados reais. Não publique chaves secretas, senhas, exportações do banco, migrações SQL privadas ou dados de clientes.
 
-Os testes automatizados locais com API simulada verificam a nova transição, a justificativa e o histórico, além dos fluxos anteriores. O SQL não foi executado no banco remoto, e não houve teste integral em navegador nesta entrega.
+Os 13 testes automatizados locais com API simulada verificam os fluxos anteriores e os painéis administrativos. O SQL não foi executado no banco remoto; o navegador automatizado bloqueou a abertura local. Consulte o roteiro de homologação antes de usar dados reais.

@@ -1,7 +1,7 @@
 /** Controladores de eventos da interface e submissão dos formulários. */
 import { SIZE, TEST_PREFIX } from '../config.js';
 import { go, loadView, refreshList } from './navigation.js';
-import { canReturnPending, isOps, me } from './permissions.js';
+import { canReturnPending, isOps, isAdmin, isManagement, me } from './permissions.js';
 import { state } from './state.js';
 import { hidePrivate, readPrivate } from '../services/addresses.js';
 import { getRows, request, rpc } from '../services/api.js';
@@ -75,7 +75,33 @@ function handleClick(e) {
         return;
     }
     run(async () => {
-        if (a === 'mfa') {
+        if (a.startsWith('admin-')) {
+            if (!isManagement()) throw Error('Sem permissão.');
+            const admin = state.admin;
+            if (a === 'admin-employee' && isAdmin()) {
+                await go('usuarios', x);
+                return;
+            }
+            if (a === 'admin-record' && isAdmin()) {
+                if (!admin.records.some(r => r.id === x)) throw Error('Atendimento indisponível.');
+                state.adminReturn = { page: state.page, detail: state.detail };
+                state.page = 'admin-detalhe'; state.detail = x; admin.historyOffset = 0;
+            } else if (a === 'admin-back' && isAdmin()) {
+                const previous = state.adminReturn || { page: 'dashboard', detail: '' };
+                state.page = previous.page; state.detail = previous.detail; state.adminReturn = null;
+            } else if (a === 'admin-status' && isAdmin()) {
+                if (!['todos','pendente','em_andamento','concluido'].includes(x)) throw Error('Filtro inválido.');
+                admin.status = x === 'todos' ? '' : x; admin.offset = 0;
+            } else if (a === 'admin-page') {
+                if (x === 'next' && !admin.more) return;
+                admin.offset = Math.max(0, admin.offset + (x === 'next' ? SIZE : -SIZE));
+            } else if (a === 'admin-history' && isAdmin()) {
+                if (x === 'next' && !admin.historyMore) return;
+                admin.historyOffset = Math.max(0, admin.historyOffset + (x === 'next' ? SIZE : -SIZE));
+            } else throw Error('Ação não autorizada.');
+            await loadView(); render();
+        }
+        else if (a === 'mfa') {
             await mfa();
             if (state.detail) {
                 await loadView();
@@ -206,6 +232,12 @@ function handleChange(e) {
     if (state.busy || !state.user)
         return;
     let k = e.target.id, v = e.target.value;
+    if (k === 'admin-status' && isAdmin()) {
+        if (!['','pendente','em_andamento','concluido'].includes(v)) return;
+        state.admin.status = v; state.admin.offset = 0;
+        run(async () => { await loadView(); render(); });
+        return;
+    }
     if (k === 'modal-client') {
         preserveDraft();
         state.modal.supervisor = '';
@@ -298,6 +330,12 @@ function handleSubmit(e) {
     }
     if (!state.user)
         return;
+    if (id === 'admin-search' && isManagement()) {
+        state.admin.search = String(f.search || '').trim().slice(0,120);
+        state.admin.offset = 0;
+        run(async () => { await loadView(); render(); });
+        return;
+    }
     if (id === 'dialog-form' && state.modal?.kind === 'return-pending') {
         const modal = state.modal;
         modal.reason = String(f.reason ?? '').trim();
