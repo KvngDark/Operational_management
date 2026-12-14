@@ -1,11 +1,12 @@
 /** Consultas administrativas. Os papéis são revalidados pelas RPCs. */
-import { SIZE } from '../config.js?v=6.3.1';
-import { state } from '../core/state.js?v=6.3.1';
-import { rpc } from '../services/api.js?v=6.3.1';
-import { isAdmin, isSuperAdmin } from '../core/permissions.js?v=6.3.1';
+import { SIZE } from '../config.js?v=6.3.2';
+import { state } from '../core/state.js?v=6.3.2';
+import { readPrivate, setPrivate } from '../services/addresses.js?v=6.3.2';
+import { rpc } from '../services/api.js?v=6.3.2';
+import { isAdmin, isSuperAdmin } from '../core/permissions.js?v=6.3.2';
 
 export function resetAdmin() {
-    state.admin = { summary: {}, people: [], records: [], detail: null, offset: 0, historyOffset: 0, more: false, historyMore: false, search: '', createUser: false, editUser: '', status: '', employee: '' };
+    state.admin = { summary: {}, people: [], records: [], detail: null, client: null, clients: [], offset: 0, historyOffset: 0, more: false, historyMore: false, search: '', createUser: false, editUser: '', status: '', employee: '' };
 }
 
 export async function loadAdminView() {
@@ -17,6 +18,32 @@ export async function loadAdminView() {
         if (page === 'dashboard') a.summary = await rpc('go62_platform', {});
         else if (page === 'administradores') await loadPeople(a);
         else throw Error('Página não autorizada.');
+        return;
+    }
+    // Contatos não permanecem no estado ao sair da ficha.
+    a.client = null;
+    a.clients = [];
+    if (page !== 'admin-detalhe') a.detail = null;
+    if (page === 'admin-clientes') {
+        a.records = [];
+        if (!state.detail) {
+            const rows = await rpc('go632_clients', { p_search: a.search, p_offset: a.offset });
+            a.more = rows.length > SIZE;
+            a.clients = rows.slice(0,SIZE);
+            return;
+        }
+        const id = state.detail;
+        const [result, address] = await Promise.all([
+            rpc('go632_client', { p_client: id, p_status: a.status, p_offset: a.offset }),
+            readPrivate(id).then(value => ({value}), err => ({error:err.message}))
+        ]);
+        if (state.admin !== a || state.page !== page || state.detail !== id || !isAdmin()) return;
+        a.client = result.client;
+        a.summary = result.summary;
+        a.more = result.records.length > SIZE;
+        a.records = result.records.slice(0,SIZE);
+        if (address.error) state.addressError = address.error;
+        else setPrivate(id, address.value);
         return;
     }
     if (page === 'usuarios') {

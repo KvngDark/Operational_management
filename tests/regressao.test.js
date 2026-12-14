@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { state } from '../js/core/state.js?v=6.3.1';
-import { isOps, allowedPage, canReturnPending } from '../js/core/permissions.js?v=6.3.1';
-import { esc } from '../js/utils/formatters.js?v=6.3.1';
-import { recordParams, eventParams, dayStart, dayEnd, searchValue } from '../js/services/queries.js?v=6.3.1';
-import { acceptSession, clearSession } from '../js/services/auth.js?v=6.3.1';
-import { loadProfiles, paged, saveEvent, returnPending } from '../js/services/data.js?v=6.3.1';
-import { go } from '../js/core/navigation.js?v=6.3.1';
-import { renderLogin } from '../js/views/layout.js?v=6.3.1';
-import { registerActions } from '../js/core/actions.js?v=6.3.1';
+import { state } from '../js/core/state.js?v=6.3.2';
+import { isOps, allowedPage, canReturnPending } from '../js/core/permissions.js?v=6.3.2';
+import { esc } from '../js/utils/formatters.js?v=6.3.2';
+import { recordParams, eventParams, dayStart, dayEnd, searchValue } from '../js/services/queries.js?v=6.3.2';
+import { acceptSession, clearSession } from '../js/services/auth.js?v=6.3.2';
+import { loadProfiles, paged, saveEvent, returnPending } from '../js/services/data.js?v=6.3.2';
+import { go } from '../js/core/navigation.js?v=6.3.2';
+import { renderLogin } from '../js/views/layout.js?v=6.3.2';
+import { registerActions } from '../js/core/actions.js?v=6.3.2';
 
 const root = { innerHTML: '', listeners: {}, addEventListener(name, fn) { this.listeners[name] = fn; } };
 globalThis.document = {
@@ -33,7 +33,7 @@ globalThis.fetch = async (url, options) => {
   let data;
   if (u.pathname.endsWith('/profiles')) data = profiles;
   else if (u.pathname.endsWith('/go3_summary')) data = summary;
-  else if (u.pathname.endsWith('/go4_address')) data = { street: 'Rua fictícia', number: '100' };
+  else if (u.pathname.endsWith('/go4_address')) data = { street: 'Rua fictícia', number: '100', email:'cliente@example.com' };
   else if (u.pathname.endsWith('/records')) data = u.searchParams.get('kind') === 'eq.ocorrencia' ? [] : [record];
   else if (u.pathname.endsWith('/clients')) data = [client];
   else if (u.pathname.endsWith('/record_events')) data = events;
@@ -204,4 +204,17 @@ test('Supervisor: modal de pendência, motivo obrigatório, RPC específica, his
     assert.match(root.innerHTML, /Cliente ausente &lt;teste&gt;/);
     assert.match(root.innerHTML, /Supervisor fictício/);
   } finally { globalThis.FormData = realFormData; clearSession(); }
+});
+
+test('Supervisor abre ficha vinculada pelo atendimento, com contatos e sem escrita ou carteira global',async()=>{
+  await signIn('sup'); await go('atendimento','r1'); registerActions(root);
+  assert.match(root.innerHTML,/data-action="client:c1"/);
+  root.listeners.click({target:{closest:()=>({dataset:{action:'client:c1'},disabled:false})}});
+  while(state.busy) await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(state.page,'cliente-ficha'); assert.match(root.innerHTML,/Meus atendimentos deste cliente/);
+  assert.match(root.innerHTML,/cliente@example.com/); assert.match(root.innerHTML,/Telefone/);
+  assert.doesNotMatch(root.innerHTML,/data-action="new:|archive-client:|data-action="edit:/);
+  assert.ok(calls.some(c=>c.query.get('client_id')==='eq.c1' && c.query.get('supervisor_id')==='eq.sup'));
+  await assert.rejects(go('clientes'),/Sem permissão/);
+  clearSession();
 });

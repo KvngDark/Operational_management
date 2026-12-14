@@ -1,3 +1,11 @@
+# 6.3.2 — Carteira e ficha administrativa de clientes
+
+- Administrador consulta clientes ativos (não arquivados), pesquisa por nome, telefone ou cidade, identifica o responsável pelo cadastro e abre ficha com contatos, endereço, gráficos e atendimentos paginados.
+- Contadores por cliente calculados no banco; gráfico filtra a lista por status. O detalhe de atendimento tem atalho para a ficha.
+- Supervisor abre ficha somente de cliente de atendimento próprio; consulta apenas seus atendimentos, sem novos direitos de escrita. Operacional mantém seus acessos. Superadmin não ganha acesso aos clientes.
+- Migrações privadas 18A–18D. Mantida auditoria de acesso ao endereço, RLS, MFA configurado, sessão em memória e versionamento de assets. Nenhuma alteração de Edge Function.
+- 22 testes frontend com API simulada; banco remoto não homologado.
+
 # 6.3.1 — Atualização de interface administrativa
 
 - Versionamento das URLs dos módulos e estilos para evitar mistura com arquivos em cache de versões anteriores.

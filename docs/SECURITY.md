@@ -24,3 +24,6 @@ O administrador recebe acesso de leitura por RPCs com verificação explícita d
 ## Gerenciamento de contas (6.3)
 
 A Edge Function valida o token com Auth mesmo com a verificação legada do gateway desativada; a origem CORS é configurável e não substitui autorização. As RPCs de provisionamento só são acessíveis por service_role. A RPC de edição valida o papel ativo, bloqueia alteração do superadmin e do próprio perfil, preserva um administrador ativo e grava auditoria sem senhas. A desativação bloqueia permissões no aplicativo pelo perfil ativo; não revoga automaticamente tokens de Auth. O cadastro usa senha inicial definida pelo administrador e e-mail confirmado sob sua responsabilidade. Oriente troca imediata pelo botão Alterar minha senha. Não há imposição automática da troca nem envio de e-mail. MFA administrativo recomendado, não imposto. O código servidor e SQL não integram este pacote público.
+
+## 6.3.2 — Ficha de clientes
+As RPCs de leitura administrativa revalidam o papel administrador ativo. Não há novos grants de leitura direta de endereços. `go4_address` preserva MFA conforme configuração e grava auditoria; supervisor continua restrito por `can_client` e RLS. Acesso administrativo é de leitura; cliente arquivado fica fora das novas consultas. Valide o acesso cruzado com contas distintas e dados sintéticos antes da produção.

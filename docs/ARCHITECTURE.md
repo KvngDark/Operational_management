@@ -59,3 +59,6 @@ O painel individual conta atendimentos atribuídos ou criados pela pessoa, sem d
 ## Administração (6.3)
 
 `js/admin/accounts.js` centraliza os formulários e chamadas de contas. `js/admin/charts.js` renderiza gráficos usando CSS nativo; os dados agregados continuam vindo das RPCs 6.2, sem carregar todos os registros. `css/admin.css` controla a identidade dos gráficos. A Edge Function privada `go63-create-user` verifica o JWT com Supabase Auth, checa o papel no banco e só então cria a conta. O perfil e a auditoria são gravados atomicamente por RPC exclusiva de service_role. Auth e perfil são operações distintas; em caso de falha parcial a manutenção verifica o ID informado, não há exclusão automática. `go63_update_user` autoriza e audita as mudanças de perfil numa transação.
+
+## 6.3.2 — Clientes administrativos
+`js/admin/clients.js` renderiza a carteira e a ficha. `js/admin/service.js` usa `go632_clients` e `go632_client` (25 itens + 1 para paginação). Endereço/e-mail passam por `go4_address`. A ficha do supervisor reutiliza `js/views/clients.js`, com consulta filtrada pelo próprio supervisor e regras RLS existentes.

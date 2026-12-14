@@ -1,5 +1,5 @@
 /** Permissões de apresentação e seletores de dados. A autorização real pertence ao Supabase. */
-import { state } from './state.js?v=6.3.1';
+import { state } from './state.js?v=6.3.2';
 
 export const me = () => state.data.people.find(p => p.id === state.user);
 
@@ -24,8 +24,8 @@ export const isAdmin = () => me()?.role === 'administrador' && me()?.active === 
 export const isSuperAdmin = () => me()?.role === 'superadministrador' && me()?.active === true;
 export const isManagement = () => isAdmin() || isSuperAdmin();
 export const allowedPage = p => {
-    if (isAdmin()) return ['dashboard','usuarios','admin-atendimentos','admin-detalhe','configuracoes'].includes(p);
+    if (isAdmin()) return ['dashboard','usuarios','admin-atendimentos','admin-detalhe','admin-clientes','configuracoes'].includes(p);
     if (isSuperAdmin()) return ['dashboard','administradores','configuracoes'].includes(p);
     if (isOps()) return ['dashboard','clientes','atendimento','ocorrencia','relatorios','usuarios'].includes(p);
-    return me()?.role === 'supervisor' && ['dashboard','atendimento'].includes(p);
+    return me()?.role === 'supervisor' && ['dashboard','atendimento','cliente-ficha'].includes(p);
 };

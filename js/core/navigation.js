@@ -1,14 +1,14 @@
 /** Navegação, carregamento de telas e atualização paginada. */
-import { SIZE } from '../config.js?v=6.3.1';
-import { allowedPage, isOps, isManagement } from './permissions.js?v=6.3.1';
-import { state } from './state.js?v=6.3.1';
-import { hidePrivate, readPrivate, setPrivate } from '../services/addresses.js?v=6.3.1';
-import { getRows, pageRows } from '../services/api.js?v=6.3.1';
-import { ensureToken } from '../services/auth.js?v=6.3.1';
-import { getSummary, loadProfiles, mapEvent, mapRecord, paged, readClient, readRecord, setClients } from '../services/data.js?v=6.3.1';
-import { addSearch, clientSelect, eventParams, eventSelect, recordParams } from '../services/queries.js?v=6.3.1';
-import { loadAdminView, resetAdmin } from '../admin/service.js?v=6.3.1';
-import { render } from '../views/layout.js?v=6.3.1';
+import { SIZE } from '../config.js?v=6.3.2';
+import { allowedPage, isOps, isManagement } from './permissions.js?v=6.3.2';
+import { state } from './state.js?v=6.3.2';
+import { hidePrivate, readPrivate, setPrivate } from '../services/addresses.js?v=6.3.2';
+import { getRows, pageRows } from '../services/api.js?v=6.3.2';
+import { ensureToken } from '../services/auth.js?v=6.3.2';
+import { getSummary, loadProfiles, mapEvent, mapRecord, paged, readClient, readRecord, setClients } from '../services/data.js?v=6.3.2';
+import { addSearch, clientSelect, eventParams, eventSelect, recordParams } from '../services/queries.js?v=6.3.2';
+import { loadAdminView, resetAdmin } from '../admin/service.js?v=6.3.2';
+import { render } from '../views/layout.js?v=6.3.2';
 
 export function markTiming(t, n) {
     state.bench = 'Última consulta da tela: ' + Math.round(performance.now() - t) + ' ms · ' + (state.calls - n) + ' requisição(ões) HTTP · páginas de até ' + SIZE + ' itens.';
@@ -40,9 +40,12 @@ export async function loadView() {
         state.data.records = [...a, ...o].map(mapRecord);
         state.events = e.map(mapEvent);
     }
-    else if (state.page === 'clientes' && state.detail) {
-        let id = state.detail;
-        let [c, r, a] = await Promise.all([readClient(id), pageRows('records', recordParams({ client: id, filters: false }), state.offsets.records), readPrivate(id).then(value => ({ value }), err => ({ error: err.message }))]);
+    else if (['clientes','cliente-ficha'].includes(state.page) && state.detail) {
+        let id = state.detail, user = state.user;
+        const params = recordParams({ client: id, kind: isOps() ? '' : 'atendimento', filters: false });
+        if (!isOps()) params.supervisor_id = 'eq.' + user;
+        let [c, r, a] = await Promise.all([readClient(id), pageRows('records', params, state.offsets.records), readPrivate(id).then(value => ({ value }), err => ({ error: err.message }))]);
+        if (state.user !== user || state.detail !== id) return;
         state.data.clients = [c];
         state.data.records = paged(r, 'records', mapRecord);
         if (a.error)
@@ -82,7 +85,7 @@ export async function loadView() {
 }
 
 export async function go(p, d = '', preset = '', restore = null) {
-    if (!allowedPage(p))
+    if (!allowedPage(p) || (p === 'cliente-ficha' && !d))
         throw Error('Sem permissão.');
     hidePrivate();
     if (isManagement()) { resetAdmin(); state.adminReturn = null; }
@@ -118,9 +121,10 @@ export async function refreshList(key) {
         setClients(await pageRows('clients', addSearch({ select: clientSelect, order: 'name.asc,id.asc' }, state.query), state.offsets.clients));
     }
     else {
-        if (state.page !== 'clientes')
+        if (!['clientes','cliente-ficha'].includes(state.page))
             state.clientMap.clear();
-        let p = state.page === 'clientes' ? recordParams({ client: state.detail, filters: false }) : recordParams({ kind: state.page === 'relatorios' ? '' : state.page });
+        let p = ['clientes','cliente-ficha'].includes(state.page) ? recordParams({ client: state.detail, kind: isOps() ? '' : 'atendimento', filters: false }) : recordParams({ kind: state.page === 'relatorios' ? '' : state.page });
+        if (state.page === 'cliente-ficha') p.supervisor_id = 'eq.' + state.user;
         state.data.records = paged(await pageRows('records', p, state.offsets.records), 'records', mapRecord);
     }
     markTiming(t, n);

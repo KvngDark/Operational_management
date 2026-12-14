@@ -1,7 +1,7 @@
 /** Relatórios e consulta de usuários. */
-import { state } from '../core/state.js?v=6.3.1';
-import { esc } from '../utils/formatters.js?v=6.3.1';
-import { btn, empty, filterbar, heading, pager, panel, table, timeline } from './components.js?v=6.3.1';
+import { state } from '../core/state.js?v=6.3.2';
+import { esc } from '../utils/formatters.js?v=6.3.2';
+import { btn, empty, filterbar, heading, pager, panel, table, timeline } from './components.js?v=6.3.2';
 
 export function report() {
     let s = state.summary;

@@ -1,15 +1,15 @@
 /** Controladores de eventos da interface e submissão dos formulários. */
-import { createAccount, updateAccount, canEditAccount } from '../admin/accounts.js?v=6.3.1';
-import { SIZE, TEST_PREFIX } from '../config.js?v=6.3.1';
-import { go, loadView, refreshList } from './navigation.js?v=6.3.1';
-import { canReturnPending, isOps, isAdmin, isManagement, me } from './permissions.js?v=6.3.1';
-import { state } from './state.js?v=6.3.1';
-import { hidePrivate, readPrivate } from '../services/addresses.js?v=6.3.1';
-import { getRows, request, rpc } from '../services/api.js?v=6.3.1';
-import { acceptSession, clearSession, ensureToken, mfa, resetIdle } from '../services/auth.js?v=6.3.1';
-import { exportCsv, loadProfiles, lookupClients, readClient, returnPending, saveEvent } from '../services/data.js?v=6.3.1';
-import { $ } from '../utils/formatters.js?v=6.3.1';
-import { render, renderLogin } from '../views/layout.js?v=6.3.1';
+import { createAccount, updateAccount, canEditAccount } from '../admin/accounts.js?v=6.3.2';
+import { SIZE, TEST_PREFIX } from '../config.js?v=6.3.2';
+import { go, loadView, refreshList } from './navigation.js?v=6.3.2';
+import { canReturnPending, isOps, isAdmin, isManagement, me } from './permissions.js?v=6.3.2';
+import { state } from './state.js?v=6.3.2';
+import { hidePrivate, readPrivate } from '../services/addresses.js?v=6.3.2';
+import { getRows, request, rpc } from '../services/api.js?v=6.3.2';
+import { acceptSession, clearSession, ensureToken, mfa, resetIdle } from '../services/auth.js?v=6.3.2';
+import { exportCsv, loadProfiles, lookupClients, readClient, returnPending, saveEvent } from '../services/data.js?v=6.3.2';
+import { $ } from '../utils/formatters.js?v=6.3.2';
+import { render, renderLogin } from '../views/layout.js?v=6.3.2';
 
 export async function run(fn) {
     if (state.busy)
@@ -57,7 +57,7 @@ function handleClick(e) {
     if (!b || state.busy || !state.user || b.disabled)
         return;
     let [a, x, y] = b.dataset.action.split(':');
-    if (!isOps() && ['new', 'edit', 'close', 'status', 'lookup', 'archive-client', 'archive-record', 'client', 'csv', 'print', 'benchmark'].includes(a))
+    if (!isOps() && ['new', 'edit', 'close', 'status', 'lookup', 'archive-client', 'archive-record', 'csv', 'print', 'benchmark'].includes(a))
         return;
     if (a === 'menu') {
         state.menu = !state.menu;
@@ -85,6 +85,10 @@ function handleClick(e) {
                 render(); return;
             }
             const admin = state.admin;
+            if (a === 'admin-client' && isAdmin()) {
+                await go('admin-clientes', x);
+                return;
+            }
             if (a === 'admin-account-new' || a === 'admin-account-edit' || a === 'admin-account-cancel') {
                 if (!(state.page === 'administradores' || (state.page === 'usuarios' && !state.detail))) throw Error('Página não autorizada.');
                 if (a === 'admin-account-edit' && !canEditAccount(admin.people.find(p => p.id === x))) throw Error('Conta não autorizada.');
@@ -142,8 +146,11 @@ function handleClick(e) {
             if (c?.city)
                 await go(state.page, '', 'aberto', { query: '', supervisor: '', from: '', to: '', status: 'aberto', city: c.city, cityUF: c.state || '', cityExact: true, offset: 0 });
         }
-        else if (a === 'client')
-            await go('clientes', x);
+        else if (a === 'client') {
+            if (isOps()) await go('clientes', x);
+            else if (me()?.role === 'supervisor' && state.data.records.some(r => r.client === x && r.supervisor === state.user)) await go('cliente-ficha', x);
+            else throw Error('Cliente não autorizado.');
+        }
         else if (a === 'return-pending') {
             const record = state.data.records.find(r => r.id === x);
             if (!canReturnPending(record))
@@ -369,6 +376,12 @@ function handleSubmit(e) {
             state.note = id === 'admin-create-account' ? 'Conta criada com sucesso.' : 'Conta atualizada com sucesso.';
             render();
         });
+        return;
+    }
+    if (id === 'admin-client-search' && isAdmin() && state.page === 'admin-clientes' && !state.detail) {
+        state.admin.search = String(f.search || '').trim().slice(0,120);
+        state.admin.offset = 0;
+        run(async () => { await loadView(); render(); });
         return;
     }
     if (id === 'admin-search'  && isManagement()) {

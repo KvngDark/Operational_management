@@ -1,16 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { state } from '../js/core/state.js?v=6.3.1';
-import { allowedPage,isAdmin,isSuperAdmin,isOps } from '../js/core/permissions.js?v=6.3.1';
-import { go,loadView } from '../js/core/navigation.js?v=6.3.1';
-import { clearSession,acceptSession } from '../js/services/auth.js?v=6.3.1';
-import { loadProfiles } from '../js/services/data.js?v=6.3.1';
-import { loadAdminView } from '../js/admin/service.js?v=6.3.1';
-import { registerActions } from '../js/core/actions.js?v=6.3.1';
+import { state } from '../js/core/state.js?v=6.3.2';
+import { allowedPage,isAdmin,isSuperAdmin,isOps } from '../js/core/permissions.js?v=6.3.2';
+import { go,loadView } from '../js/core/navigation.js?v=6.3.2';
+import { clearSession,acceptSession } from '../js/services/auth.js?v=6.3.2';
+import { loadProfiles } from '../js/services/data.js?v=6.3.2';
+import { loadAdminView } from '../js/admin/service.js?v=6.3.2';
+import { registerActions } from '../js/core/actions.js?v=6.3.2';
 const root={innerHTML:'',listeners:{},addEventListener(name,fn){this.listeners[name]=fn;}};
 globalThis.document={querySelector:()=>root,querySelectorAll:()=>[],createElement:()=>({remove(){}}),body:{append(){}}};
 const people=[{id:'a',name:'Admin',role:'administrador',active:true},{id:'s',name:'Técnico <teste>',role:'supervisor',active:true},{id:'o',name:'Operacional',role:'operacional',active:true},{id:'super',name:'Proprietário',role:'superadministrador',active:true}];
 const row={id:'r',status:'pendente',created_at:'2026-12-01T09:00:00Z',client_name:'Cliente fictício',city:'Itaguaí',state:'RJ',supervisor_name:'Técnico',author_name:'Operacional'};
+const customer={id:'c1',name:'Cliente <teste>',phone:'(00) 00000-0000',city:'Itaguaí',state:'RJ',created_at:row.created_at,creator_name:'Operacional',creator_role:'operacional'};
+let addressDenied=false;
 const calls=[];
 globalThis.fetch=async(url,opts)=>{
   const path=new URL(url).pathname.split('/').pop(), body=opts.body?JSON.parse(opts.body):{};
@@ -19,7 +21,13 @@ globalThis.fetch=async(url,opts)=>{
   else if(path==='go62_people') result=isSuperAdmin()?[people[0]]:[people[1],people[2]];
   else if(path==='go62_dashboard') result={total:12,pending:4,progress:3,done:5,assigned:7,created:5,closed_by:2,notes_by:3,employee:body.p_employee?people[1]:null};
   else if(path==='go62_appointments') result=body.p_status==='concluido'?[]:[row];
-  else if(path==='go62_appointment') result={...row,description:'<script>teste</script>',history:[{id:'e',event_type:'status',actor_role:'supervisor',actor_name:'Técnico',old_status:'em_andamento',new_status:'pendente',body:'Motivo de teste',created_at:row.created_at}]};
+  else if(path==='go62_appointment') result={...row,client_id:'c1',description:'<script>teste</script>',history:[{id:'e',event_type:'status',actor_role:'supervisor',actor_name:'Técnico',old_status:'em_andamento',new_status:'pendente',body:'Motivo de teste',created_at:row.created_at}]};
+  else if(path==='go632_clients') result=Array.from({length:body.p_offset===0?26:1},(_,i)=>({...customer,id:i===0?'c1':'c'+(i+1)}));
+  else if(path==='go632_client') result={client:customer,summary:{total:3,done:1,pending:1,progress:1},records:body.p_status==='concluido'?[]:[row]};
+  else if(path==='go4_address') {
+    if(addressDenied) return new Response(JSON.stringify({message:'Acesso não autorizado'}),{status:403});
+    result={email:'cliente@example.com',street:'Rua fictícia',number:'10'};
+  }
   else if(path==='go62_platform') result={total:4,active:4,administrators:1,active_administrators:1,operational:1,supervisors:1};
   else throw Error('Endpoint inesperado '+path);
   return new Response(JSON.stringify(result));
@@ -66,5 +74,30 @@ test('Atalhos de cadastro abrem o formulário correto nos dois painéis',async()
     await clickAction('admin-account-cancel');
     assert.doesNotMatch(root.innerHTML,/id="admin-create-account"/);
   }
+  clearSession();
+});
+
+ test('Admin: clientes paginados, origem do cadastro, contatos, gráficos e histórico',async()=>{
+  await signIn('a'); registerActions(root); await go('admin-clientes');
+  assert.equal(state.admin.clients.length,25); assert.equal(state.admin.more,true);
+  assert.match(root.innerHTML,/Cadastrado por/); assert.match(root.innerHTML,/Cliente &lt;teste&gt;/);
+  assert.doesNotMatch(root.innerHTML,/cliente@example.com/);
+  await clickAction('admin-page:next'); assert.equal(state.admin.clients.length,1);
+  await clickAction('admin-client:c1'); assert.match(root.innerHTML,/Telefone/);
+  assert.match(root.innerHTML,/cliente@example.com/); assert.match(root.innerHTML,/Rua fictícia, 10/);
+  assert.match(root.innerHTML,/admin-donut/); assert.match(root.innerHTML,/33%/);
+  assert.match(root.innerHTML,/Cadastrado por/); assert.match(root.innerHTML,/Abrir atendimento/);
+  assert.doesNotMatch(root.innerHTML,/Editar cadastro|Remover cliente/);
+  await clickAction('admin-status:concluido'); assert.deepEqual(calls.findLast(c=>c.path==='go632_client').body,{p_client:'c1',p_status:'concluido',p_offset:0});
+  await clickAction('admin-status:todos'); await clickAction('admin-record:r');
+  assert.equal(state.admin.client,null); assert.equal(state.privateAddress,null);
+  assert.match(root.innerHTML,/Motivo de teste/); await clickAction('admin-back');
+  assert.match(root.innerHTML,/cliente@example.com/);
+  addressDenied=true; await loadView(); assert.equal(state.privateAddress,null); assert.equal(state.addressError,'Acesso não autorizado');
+  addressDenied=false; await go('dashboard'); assert.equal(state.admin.client,null); assert.equal(state.privateAddress,null);
+  clearSession();
+});
+test('Clientes administrativos inacessíveis aos demais papéis',async()=>{
+  for(const id of ['super','s','o']){await signIn(id);assert.equal(allowedPage('admin-clientes'),false);await assert.rejects(go('admin-clientes'),/Sem permissão/);}
   clearSession();
 });
