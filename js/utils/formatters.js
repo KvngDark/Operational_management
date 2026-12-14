@@ -17,6 +17,8 @@ export const kinds = { atendimento: 'Atendimento', ocorrencia: 'Ocorrência' };
 
 export const labels = { criacao: 'Registro criado', observacao: 'Observação adicionada', status: 'Status alterado', baixa: 'Baixa realizada' };
 
+export const eventLabel = (type, visitReport = false) => visitReport && type === 'baixa' ? 'Atendimento concluído · Relato do atendimento' : (labels[type] || type);
+
 export const nav = [['dashboard', '▦', 'Visão geral'], ['clientes', '♙', 'Clientes'], ['atendimento', '▤', 'Atendimentos'], ['ocorrencia', '⚑', 'Ocorrências'], ['relatorios', '▥', 'Relatórios'], ['usuarios', '♧', 'Usuários']];
 
 export const roleLabel = r => ({operacional:'Operacional',supervisor:'Supervisor',administrador:'Administrador',superadministrador:'Superadministrador'}[r] || '—');

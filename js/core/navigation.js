@@ -1,14 +1,14 @@
 /** Navegação, carregamento de telas e atualização paginada. */
-import { SIZE } from '../config.js?v=6.3.3';
-import { allowedPage, isOps, isManagement } from './permissions.js?v=6.3.3';
-import { state } from './state.js?v=6.3.3';
-import { hidePrivate, readPrivate, setPrivate } from '../services/addresses.js?v=6.3.3';
-import { getRows, pageRows } from '../services/api.js?v=6.3.3';
-import { ensureToken } from '../services/auth.js?v=6.3.3';
-import { getSummary, loadProfiles, mapEvent, mapRecord, paged, readClient, readRecord, setClients } from '../services/data.js?v=6.3.3';
-import { addSearch, clientSelect, eventParams, eventSelect, recordParams } from '../services/queries.js?v=6.3.3';
-import { loadAdminView, resetAdmin } from '../admin/service.js?v=6.3.3';
-import { render } from '../views/layout.js?v=6.3.3';
+import { SIZE } from '../config.js?v=6.3.4';
+import { allowedPage, isOps, isManagement } from './permissions.js?v=6.3.4';
+import { state } from './state.js?v=6.3.4';
+import { hidePrivate, readPrivate, setPrivate } from '../services/addresses.js?v=6.3.4';
+import { getRows, pageRows } from '../services/api.js?v=6.3.4';
+import { ensureToken } from '../services/auth.js?v=6.3.4';
+import { getSummary, loadProfiles, loadVisitReports, mapEvent, mapRecord, paged, readClient, readRecord, setClients } from '../services/data.js?v=6.3.4';
+import { addSearch, clientSelect, eventParams, eventSelect, recordParams } from '../services/queries.js?v=6.3.4';
+import { loadAdminView, resetAdmin } from '../admin/service.js?v=6.3.4';
+import { render } from '../views/layout.js?v=6.3.4';
 
 export function markTiming(t, n) {
     state.bench = 'Última consulta da tela: ' + Math.round(performance.now() - t) + ' ms · ' + (state.calls - n) + ' requisição(ões) HTTP · páginas de até ' + SIZE + ' itens.';
@@ -70,12 +70,13 @@ export async function loadView() {
         r.events = paged(e, 'events', mapEvent);
         state.data.records = [r];
         if (!isOps()) {
-            try {
-                setPrivate(r.client, await readPrivate(r.client));
-            }
-            catch (err) {
-                state.addressError = err.message;
-            }
+            const user = state.user, detail = state.detail;
+            const [address, reports] = await Promise.allSettled([readPrivate(r.client), loadVisitReports(r)]);
+            if (state.user !== user || state.detail !== detail) return;
+            if (address.status === 'fulfilled') setPrivate(r.client, address.value);
+            else state.addressError = address.reason.message;
+            if (reports.status === 'fulfilled') r.previousReports = reports.value;
+            else r.previousReportsError = 'Não foi possível consultar os relatos anteriores. Atualize a tela e tente novamente.';
         }
     }
     else {

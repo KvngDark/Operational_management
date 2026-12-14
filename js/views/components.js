@@ -1,9 +1,9 @@
 /** Componentes reutilizáveis de interface. */
-import { SIZE } from '../config.js?v=6.3.3';
-import { clientName, isOps, name } from '../core/permissions.js?v=6.3.3';
-import { state } from '../core/state.js?v=6.3.3';
-import { date, esc, kinds, labels, statuses } from '../utils/formatters.js?v=6.3.3';
-import { icon } from './icons.js?v=6.3.3';
+import { SIZE } from '../config.js?v=6.3.4';
+import { clientName, isOps, name } from '../core/permissions.js?v=6.3.4';
+import { state } from '../core/state.js?v=6.3.4';
+import { date, esc, kinds, eventLabel, statuses } from '../utils/formatters.js?v=6.3.4';
+import { icon } from './icons.js?v=6.3.4';
 
 export const pill = s => `<span class="pill ${esc(s)}">${esc(statuses[s])}</span>`;
 
@@ -30,7 +30,7 @@ export function pager(key, items, has) {
 }
 
 export function timeline(es) {
-    return es.length ? `<ol class="timeline">${es.slice(0, 100).map(e => `<li class="event"><h3>${e.type === 'status' && e.actorRole === 'supervisor' && e.old === 'em_andamento' && e.next === 'pendente' ? 'Motivo da pendência' : labels[e.type]}</h3><div class="muted">${esc(e.actorName || name(e.author))} · ${esc(e.actorRole || state.data.people.find(p => p.id === e.author)?.role)} · ${date(e.at)}</div><p>${esc(e.body)}</p>${e.old ? pill(e.old) + ' → ' + pill(e.next) : ''}</li>`).join('')}</ol>` : empty();
+    return es.length ? `<ol class="timeline">${es.slice(0, 100).map(e => `<li class="event"><h3>${e.type === 'status' && e.actorRole === 'supervisor' && e.old === 'em_andamento' && e.next === 'pendente' ? 'Motivo da pendência' : esc(eventLabel(e.type, e.visitReport))}</h3><div class="muted">${esc(e.actorName || name(e.author))} · ${esc(e.actorRole || state.data.people.find(p => p.id === e.author)?.role)} · ${date(e.at)}</div><p>${esc(e.body)}</p>${e.old ? pill(e.old) + ' → ' + pill(e.next) : ''}</li>`).join('')}</ol>` : empty();
 }
 
 export function metric(l, v, i, c, action) {

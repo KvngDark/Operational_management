@@ -1,12 +1,12 @@
 /** Consultas, transformação de dados, relatórios e operações de registros. */
-import { SIZE, SUMMARY_TTL, TEST_PREFIX } from '../config.js?v=6.3.3';
-import { markTiming } from '../core/navigation.js?v=6.3.3';
-import { canChangeRecordStatus, canExecuteRecord, canReturnPending, name } from '../core/permissions.js?v=6.3.3';
-import { state } from '../core/state.js?v=6.3.3';
-import { getRows, pageRows, rpc } from './api.js?v=6.3.3';
-import { ensureToken } from './auth.js?v=6.3.3';
-import { addSearch, clientSelect, dayEnd, dayStart, eventParams, recordParams } from './queries.js?v=6.3.3';
-import { date, kinds, statuses } from '../utils/formatters.js?v=6.3.3';
+import { SIZE, SUMMARY_TTL, TEST_PREFIX } from '../config.js?v=6.3.4';
+import { markTiming } from '../core/navigation.js?v=6.3.4';
+import { canChangeRecordStatus, canExecuteRecord, canReturnPending, name } from '../core/permissions.js?v=6.3.4';
+import { state } from '../core/state.js?v=6.3.4';
+import { getRows, pageRows, rpc } from './api.js?v=6.3.4';
+import { ensureToken } from './auth.js?v=6.3.4';
+import { addSearch, clientSelect, dayEnd, dayStart, eventParams, recordParams } from './queries.js?v=6.3.4';
+import { date, kinds, statuses } from '../utils/formatters.js?v=6.3.4';
 
 export function mapClient(c) {
     return { ...c, supervisors: (c.assignments || []).map(a => a.supervisor_id), supervisor: c.assignments?.[0]?.supervisor_id };
@@ -19,7 +19,7 @@ export function mapRecord(r) {
 }
 
 export function mapEvent(e) {
-    return { id: e.id, type: e.event_type, author: e.actor_id, actorName: e.actor_name, actorRole: e.actor_role, at: e.created_at, body: e.body, old: e.old_status, next: e.new_status };
+    return { id: e.id, type: e.event_type, author: e.actor_id, actorName: e.actor_name, actorRole: e.actor_role, at: e.created_at, body: e.body, visitReport: e.is_visit_report === true, old: e.old_status, next: e.new_status };
 }
 
 export function paged(raw, key, mapper) {
@@ -46,6 +46,14 @@ export async function readRecord(id) {
     if (!rs[0])
         throw Error('Registro indisponível ou sem permissão.');
     return mapRecord(rs[0]);
+}
+
+/** Relatos de visitas anteriores: o banco valida o chamado atribuído e limita a consulta. */
+export async function loadVisitReports(record) {
+    if (record.kind !== 'atendimento' || record.supervisor !== state.user || !canExecuteRecord(record)) return [];
+    const rows = await rpc('go634_visit_reports', { p_record: record.id });
+    if (!Array.isArray(rows)) throw Error('Resposta inesperada dos relatos anteriores.');
+    return rows;
 }
 
 export async function readClient(id) {
@@ -93,7 +101,9 @@ export async function saveEvent(id, action, body = '', newStatus = null) {
     if (action !== 'observacao' && !canChangeRecordStatus(r)) throw Error('Transição inválida.');
     if (action === 'status' && (newStatus !== (r.status === 'pendente' ? 'em_andamento' : 'pendente') || canReturnPending(r))) throw Error('Transição inválida. Use o formulário de pendência quando necessário.');
     body = String(body ?? '').trim();
-    if (action !== 'status' && (!body || body.length > 12000)) throw Error('Informe o texto obrigatório (até 12000 caracteres).');
+    const optionalReport = action === 'baixa' && r.kind === 'atendimento';
+    if (optionalReport && body.length > 12000) throw Error('Relato de até 12000 caracteres.');
+    if (action !== 'status' && !optionalReport && (!body || body.length > 12000)) throw Error('Informe o texto obrigatório (até 12000 caracteres).');
     if (!state.clientMap.get(r?.client)?.name.startsWith(TEST_PREFIX))
         throw Error('Altere somente registros de clientes de teste.');
     await rpc('add_record_event', { p_record: id, p_action: action, p_body: body, p_status: newStatus });
@@ -122,6 +132,9 @@ async function refreshRecordEvents(id) {
     let t = performance.now(), n = state.calls;
     let [fresh, raw] = await Promise.all([readRecord(id), pageRows('record_events', eventParams(id), state.offsets.events)]);
     fresh.events = paged(raw, 'events', mapEvent);
+    const previous = state.data.records.find(r => r.id === id);
+    fresh.previousReports = previous?.previousReports || [];
+    fresh.previousReportsError = previous?.previousReportsError || '';
     state.data.records = [fresh];
     markTiming(t, n);
 }

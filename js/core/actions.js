@@ -1,15 +1,15 @@
 /** Controladores de eventos da interface e submissão dos formulários. */
-import { createAccount, updateAccount, canEditAccount } from '../admin/accounts.js?v=6.3.3';
-import { SIZE, TEST_PREFIX } from '../config.js?v=6.3.3';
-import { go, loadView, refreshList } from './navigation.js?v=6.3.3';
-import { canChangeRecordStatus, canExecuteRecord, canReturnPending, isOps, isAdmin, isManagement, me } from './permissions.js?v=6.3.3';
-import { state } from './state.js?v=6.3.3';
-import { hidePrivate, readPrivate } from '../services/addresses.js?v=6.3.3';
-import { getRows, request, rpc } from '../services/api.js?v=6.3.3';
-import { acceptSession, clearSession, ensureToken, mfa, resetIdle } from '../services/auth.js?v=6.3.3';
-import { exportCsv, loadProfiles, lookupClients, readClient, returnPending, saveEvent } from '../services/data.js?v=6.3.3';
-import { $ } from '../utils/formatters.js?v=6.3.3';
-import { render, renderLogin } from '../views/layout.js?v=6.3.3';
+import { createAccount, updateAccount, canEditAccount } from '../admin/accounts.js?v=6.3.4';
+import { SIZE, TEST_PREFIX } from '../config.js?v=6.3.4';
+import { go, loadView, refreshList } from './navigation.js?v=6.3.4';
+import { canChangeRecordStatus, canExecuteRecord, canReturnPending, isOps, isAdmin, isManagement, me } from './permissions.js?v=6.3.4';
+import { state } from './state.js?v=6.3.4';
+import { hidePrivate, readPrivate } from '../services/addresses.js?v=6.3.4';
+import { getRows, request, rpc } from '../services/api.js?v=6.3.4';
+import { acceptSession, clearSession, ensureToken, mfa, resetIdle } from '../services/auth.js?v=6.3.4';
+import { exportCsv, loadProfiles, lookupClients, readClient, returnPending, saveEvent } from '../services/data.js?v=6.3.4';
+import { $ } from '../utils/formatters.js?v=6.3.4';
+import { render, renderLogin } from '../views/layout.js?v=6.3.4';
 
 export async function run(fn) {
     if (state.busy)
@@ -428,13 +428,13 @@ function handleSubmit(e) {
     }
     if (id === 'dialog-form' && state.modal?.kind === 'close') {
         const modal = state.modal;
-        if (!canChangeRecordStatus(state.data.records.find(r => r.id === modal.id))) return;
+        const record = state.data.records.find(r => r.id === modal.id);
+        if (!canChangeRecordStatus(record)) return;
         modal.reason = String(f.reason || '').trim();
         run(async () => {
-            if (!modal.reason || modal.reason.length > 12000) throw Error('Justificativa obrigatória (até 12000 caracteres).');
             await saveEvent(modal.id, 'baixa', modal.reason);
             state.modal = null;
-            state.note = 'Baixa registrada. Publicação original preservada.';
+            state.note = record.kind === 'atendimento' ? 'Atendimento concluído. Histórico preservado.' : 'Baixa registrada. Publicação original preservada.';
             render();
         });
         return;

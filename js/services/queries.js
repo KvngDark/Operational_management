@@ -1,11 +1,11 @@
 /** Seletores PostgREST, filtros e intervalos de datas. */
-import { state } from '../core/state.js?v=6.3.3';
+import { state } from '../core/state.js?v=6.3.4';
 
 export const recordSelect = 'id,client_id,supervisor_id,created_by,kind,status,created_at,client:clients!inner(id,name,phone,city,state)';
 
 export const clientSelect = 'id,name,phone,city,state,assignments:client_assignments(supervisor_id)';
 
-export const eventSelect = 'id,record_id,actor_id,actor_name,actor_role,event_type,body,old_status,new_status,created_at';
+export const eventSelect = 'id,record_id,actor_id,actor_name,actor_role,event_type,body,old_status,new_status,created_at,is_visit_report';
 
 export function searchValue(q) {
     return q.trim().replace(/[%,_*()"\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);

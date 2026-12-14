@@ -31,3 +31,7 @@ As RPCs de leitura administrativa revalidam o papel administrador ativo. Não h�
 ## 6.3.3 — Execução de atendimentos
 
 A migração 19 verifica no banco o perfil ativo, o responsável pelo atendimento, o escopo RLS equivalente, o arquivamento e as transições permitidas. Usa bloqueio de linha e grava o evento na mesma transação. Operacional não pode executar eventos de atendimentos; conserva as ações nas ocorrências. Teste também chamadas diretas a add_record_event e go51_return_pending por perfis incorretos, duas baixas simultâneas, tentativas sem justificativa e acesso a registros de outro supervisor. A migração não é distribuída no site público.
+
+## 6.3.4 — Relatos de atendimento
+
+A migração 20 mantém as verificações e bloqueios da 19. Marca somente novos relatos preenchidos de conclusão e fornece uma RPC de leitura limitada a 10 relatos de outros atendimentos do mesmo cliente, não arquivados, quando o usuário é o supervisor ativo responsável pelo chamado consultado. Não libera o restante do histórico de outros supervisores. Conclusões sem relato mantêm evento de auditoria; ocorrências continuam exigindo justificativa. Homologue a negativa de acesso usando um chamado de outro supervisor e uma conta desativada, e valide o acesso a visitas anteriores em um cliente de teste.

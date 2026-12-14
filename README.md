@@ -1,6 +1,6 @@
-# Gestão Operacional 6.3.3
+# Gestão Operacional 6.3.4
 
-Aplicação web responsiva para gestão de clientes, atendimentos e ocorrências. A versão 6.3.3 transfere a execução dos atendimentos ao supervisor responsável e preserva os recursos administrativos da 6.3.2. Cada instalação tem um site e um projeto Supabase próprios, sem `company_id`.
+Aplicação web responsiva para gestão de clientes, atendimentos e ocorrências. A versão 6.3.4 torna o relato da conclusão opcional e mostra relatos recentes de outras visitas autorizadas, preservando a execução pelo supervisor e os recursos administrativos. Cada instalação tem um site e um projeto Supabase próprios, sem `company_id`.
 
 ## Funcionalidades
 
@@ -8,7 +8,7 @@ Aplicação web responsiva para gestão de clientes, atendimentos e ocorrências
 - Administrador: indicadores gerais de atendimentos, filtros de status, lista de funcionários, painel individual, detalhes e histórico dos atendimentos. Carteira de clientes com pesquisa, ficha, autor do cadastro, contatos e gráficos de atendimentos. Gráficos interativos por status; cadastro, edição de nome/função e desativação/reativação de contas operacionais, supervisores e outros administradores.
 
 - Operacional: cadastro e edição de clientes, criação e distribuição de atendimentos, criação de ocorrências, arquivamento com justificativa e relatórios. Nos atendimentos, consulta o histórico sem publicar observações, alterar status ou dar baixa. Nas ocorrências, conserva as ações anteriores.
-- Supervisor: consulta e executa somente os atendimentos atribuídos à sua conta. Pode iniciar, publicar observações, retornar para pendente com motivo obrigatório de até 2000 caracteres e dar baixa com justificativa. Pode abrir a ficha do cliente e consultar os contatos e seus próprios atendimentos relacionados. Não cadastra nem arquiva clientes ou atendimentos.
+- Supervisor: consulta e executa somente os atendimentos atribuídos à sua conta. Pode iniciar, publicar observações, retornar para pendente com motivo obrigatório de até 2000 caracteres e concluir o atendimento com relato opcional de até 12000 caracteres. Relatos novos podem orientar próximas visitas ao mesmo cliente; a consulta não libera o histórico de outros supervisores. Pode abrir a ficha do cliente e consultar os contatos e seus próprios atendimentos relacionados. Não cadastra nem arquiva clientes ou atendimentos.
 - Pesquisa por cidade e UF, filtros, paginação de 25 itens e atalho para chamados em aberto na mesma cidade.
 - Sessão em memória, encerramento após 15 minutos de inatividade e consulta autorizada de endereços.
 
@@ -76,3 +76,7 @@ Publique o index.html, a pasta js e os estilos juntos. As URLs de todos os módu
 ## Atualização 6.3.3
 
 Antes de publicar, aplique a migração privada 19_execucao_supervisor.sql após as migrações 18A–18D. Não é necessário republicar a Edge Function de contas. A operação continua em homologação com clientes identificados por `[TESTE GO]`. Os 24 testes de frontend utilizam API simulada; valide RLS e RPC no banco de testes.
+
+## Atualização 6.3.4
+
+Execute a migração privada 20_relato_atendimento_opcional.sql após a 19 e antes de publicar o site. Ela mantém as permissões e a justificativa das ocorrências; apenas a conclusão de atendimentos pelo supervisor passa a aceitar texto vazio. Os novos relatos preenchidos aparecem na linha do tempo e até 10 relatos de outras visitas ao mesmo cliente são disponibilizados ao supervisor responsável pelo chamado aberto na tela. Justificativas antigas não são compartilhadas automaticamente como relatos. Não é necessário republicar a Edge Function.

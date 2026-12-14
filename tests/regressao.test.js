@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { state } from '../js/core/state.js?v=6.3.3';
-import { isOps, allowedPage, canExecuteRecord, canChangeRecordStatus, canReturnPending } from '../js/core/permissions.js?v=6.3.3';
-import { esc } from '../js/utils/formatters.js?v=6.3.3';
-import { recordParams, eventParams, dayStart, dayEnd, searchValue } from '../js/services/queries.js?v=6.3.3';
-import { acceptSession, clearSession } from '../js/services/auth.js?v=6.3.3';
-import { loadProfiles, paged, saveEvent, returnPending } from '../js/services/data.js?v=6.3.3';
-import { go } from '../js/core/navigation.js?v=6.3.3';
-import { renderLogin } from '../js/views/layout.js?v=6.3.3';
-import { registerActions } from '../js/core/actions.js?v=6.3.3';
+import { state } from '../js/core/state.js?v=6.3.4';
+import { isOps, allowedPage, canExecuteRecord, canChangeRecordStatus, canReturnPending } from '../js/core/permissions.js?v=6.3.4';
+import { esc } from '../js/utils/formatters.js?v=6.3.4';
+import { recordParams, eventParams, dayStart, dayEnd, searchValue } from '../js/services/queries.js?v=6.3.4';
+import { acceptSession, clearSession } from '../js/services/auth.js?v=6.3.4';
+import { loadProfiles, paged, saveEvent, returnPending } from '../js/services/data.js?v=6.3.4';
+import { go } from '../js/core/navigation.js?v=6.3.4';
+import { renderLogin } from '../js/views/layout.js?v=6.3.4';
+import { registerActions } from '../js/core/actions.js?v=6.3.4';
 
 const root = { innerHTML: '', listeners: {}, addEventListener(name, fn) { this.listeners[name] = fn; } };
 globalThis.document = {
@@ -33,6 +33,11 @@ globalThis.fetch = async (url, options) => {
   let data;
   if (u.pathname.endsWith('/profiles')) data = profiles;
   else if (u.pathname.endsWith('/go3_summary')) data = summary;
+  else if (u.pathname.endsWith('/go634_visit_reports')) {
+    assert.equal(state.user, 'sup');
+    assert.deepEqual(JSON.parse(options.body), {p_record:'r1'});
+    data = [{id:'prior', actor_name:'Outro supervisor', created_at:record.created_at, body:'Levar adaptador <teste>'}];
+  }
   else if (u.pathname.endsWith('/go4_address')) data = { street: 'Rua fictícia', number: '100', email:'cliente@example.com' };
   else if (u.pathname.endsWith('/records')) data = u.searchParams.get('kind') === 'eq.ocorrencia' ? [] : [record];
   else if (u.pathname.endsWith('/clients')) data = [client];
@@ -50,7 +55,7 @@ globalThis.fetch = async (url, options) => {
     const old = record.status;
     if (body.p_action === 'status') record.status = body.p_status;
     if (body.p_action === 'baixa') record.status = 'concluido';
-    events.unshift({ id: 'e' + (events.length + 1), record_id: 'r1', actor_id: actor.id, actor_name: actor.name, actor_role: actor.role, event_type: body.p_action, body: body.p_body, old_status: body.p_action === 'observacao' ? null : old, new_status: body.p_action === 'observacao' ? null : record.status, created_at: record.created_at });
+    events.unshift({ id: 'e' + (events.length + 1), record_id: 'r1', actor_id: actor.id, actor_name: actor.name, actor_role: actor.role, event_type: body.p_action, body: body.p_action==='baixa' && record.kind==='atendimento' && !body.p_body ? 'Atendimento concluído sem relato.' : body.p_body, is_visit_report: body.p_action==='baixa' && record.kind==='atendimento' && !!body.p_body, old_status: body.p_action === 'observacao' ? null : old, new_status: body.p_action === 'observacao' ? null : record.status, created_at: record.created_at });
     data = {};
   } else throw Error('Endpoint inesperado: ' + u.pathname);
   return new Response(JSON.stringify(data), { status: 200 });
@@ -258,17 +263,46 @@ test('Supervisor publica observação, inicia e conclui atendimento pela interfa
     assert.equal(record.status,'em_andamento');
     assert.match(root.innerHTML,/return-pending:r1/);
     click('close:r1'); await settled();
-    assert.match(root.innerHTML,/Justificativa da conclusão/);
-    submit('dialog-form',{reason:'   '}); await settled();
-    assert.equal(record.status,'em_andamento');
+    assert.match(root.innerHTML,/Relato do atendimento \(opcional\)/);
+    assert.doesNotMatch(root.innerHTML,/<textarea name="reason" required/);
+    assert.match(root.innerHTML,/Relatos de visitas anteriores/);
+    assert.match(root.innerHTML,/Levar adaptador &lt;teste&gt;/);
+    await assert.rejects(saveEvent('r1','baixa','x'.repeat(12001)),/Relato de até/);
     submit('dialog-form',{reason:'Serviço realizado'}); await settled();
     assert.equal(record.status,'concluido');
     assert.match(root.innerHTML,/Serviço realizado/);
+    assert.match(root.innerHTML,/Atendimento concluído · Relato do atendimento/);
     assert.doesNotMatch(root.innerHTML,/data-action="close:r1"/);
     await assert.rejects(saveEvent('r1','baixa','Duplicada'),/Transição inválida/);
     await signIn('op'); await go('atendimento','r1');
     assert.match(root.innerHTML,/Serviço realizado/);
     assert.match(root.innerHTML,/Supervisor fictício/);
     await assert.rejects(saveEvent('r1','observacao','Sem autorização'),/Sem permissão/);
+  } finally {globalThis.FormData=oldFormData;clearSession();record.status='pendente';}
+});
+
+
+test('Supervisor pode concluir sem relato e a baixa permanece auditada; ocorrência exige texto', async () => {
+  record.status = 'em_andamento'; events=[];
+  await signIn('sup'); await go('atendimento','r1'); registerActions(root);
+  const oldFormData = globalThis.FormData;
+  globalThis.FormData = class { constructor(target) {return Object.entries(target.fields);} };
+  const settled = async () => { while (state.busy) await new Promise(resolve=>setImmediate(resolve)); };
+  try {
+    root.listeners.click({target:{closest:()=>({dataset:{action:'close:r1'}})}}); await settled();
+    assert.match(root.innerHTML,/Relato do atendimento \(opcional\)/);
+    assert.doesNotMatch(root.innerHTML,/<textarea name="reason" required/);
+    root.listeners.submit({preventDefault(){},target:{getAttribute:()=> 'dialog-form',fields:{reason:'   '}}}); await settled();
+    assert.equal(record.status,'concluido');
+    assert.equal(events[0].is_visit_report,false);
+    assert.match(root.innerHTML,/Atendimento concluído sem relato/);
+    assert.match(root.innerHTML,/Supervisor fictício/);
+    assert.match(root.innerHTML,/Descrição fictícia/);
+    assert.equal(JSON.parse(calls.findLast(c=>c.path.endsWith('/add_record_event')).body).p_body,'');
+    await signIn('op'); await go('atendimento','r1');
+    assert.doesNotMatch(root.innerHTML,/Levar adaptador/);
+    assert.match(root.innerHTML,/Atendimento concluído sem relato/);
+    state.data.records[0].kind='ocorrencia'; state.data.records[0].status='em_andamento';
+    await assert.rejects(saveEvent('r1','baixa',''),/texto obrigatório/);
   } finally {globalThis.FormData=oldFormData;clearSession();record.status='pendente';}
 });

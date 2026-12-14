@@ -1,3 +1,10 @@
+# 6.3.4 — Relato opcional de atendimento
+
+- Conclusão de atendimento com ou sem relato; motivo de pendência continua obrigatório.
+- Relatos preenchidos ficam no histórico, com autor e data, e são consultáveis em visitas futuras por supervisores autorizados.
+- Mantidas as permissões das ocorrências e a auditoria de conclusão.
+- Migração privada 20 necessária antes de publicar.
+
 # 6.3.3 — Execução de atendimentos pelo supervisor
 
 - Supervisor responsável inicia, registra observações, informa pendência com motivo obrigatório e dá baixa com justificativa. Operacional mantém cadastro, distribuição, arquivamento e consulta de atendimentos; ocorrências mantêm as permissões anteriores.
