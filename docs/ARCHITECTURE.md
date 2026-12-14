@@ -62,7 +62,3 @@ O painel individual conta atendimentos atribuídos ou criados pela pessoa, sem d
 
 ## 6.3.2 — Clientes administrativos
 `js/admin/clients.js` renderiza a carteira e a ficha. `js/admin/service.js` usa `go632_clients` e `go632_client` (25 itens + 1 para paginação). Endereço/e-mail passam por `go4_address`. A ficha do supervisor reutiliza `js/views/clients.js`, com consulta filtrada pelo próprio supervisor e regras RLS existentes.
-
-## 6.4 — Funções personalizadas
-
-`js/core/access.js` contém o catálogo de ações por perfil base e a leitura de permissões efetivas. `js/admin/roles.js` concentra o painel de funções, formulários de vinculação e RPCs. `js/core/permissions.js` conserva as regras de escopo e aplica a permissão de cada ação. Não substitua essas regras por simples ocultação de botões. Os gatilhos privados das migrações 21A–21E são a barreira de escrita e complementam a RLS existente. Os papéis do enum permanecem iguais.

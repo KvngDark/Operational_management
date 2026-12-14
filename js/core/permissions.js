@@ -1,6 +1,5 @@
-import { hasPermission, recordPermission } from './access.js?v=6.4.0';
 /** Permissões de apresentação e seletores de dados. A autorização real pertence ao Supabase. */
-import { state } from './state.js?v=6.4.0';
+import { state } from './state.js?v=6.3.4';
 
 export const me = () => state.data.people.find(p => p.id === state.user);
 
@@ -25,20 +24,16 @@ export function canExecuteRecord(record) {
 }
 
 export const canReturnPending = record => canExecuteRecord(record)
-    && record.kind === 'atendimento' && record.status === 'em_andamento' && hasPermission('appointment_pending');
+    && record.kind === 'atendimento' && record.status === 'em_andamento';
 
 export const canChangeRecordStatus = record => canExecuteRecord(record)
-    && ['pendente', 'em_andamento'].includes(record.status)
-    && hasPermission(record.kind==='atendimento' ? (record.status==='pendente'?'appointment_start':'appointment_pending') : 'occurrence_status');
-
-export const canObserve = r => canExecuteRecord(r) && hasPermission(recordPermission(r.kind,'observe'));
-export const canClose = r => canExecuteRecord(r) && ['pendente','em_andamento'].includes(r.status) && hasPermission(recordPermission(r.kind,'close')); 
+    && ['pendente', 'em_andamento'].includes(record.status);
 
 export const isAdmin = () => me()?.role === 'administrador' && me()?.active === true;
 export const isSuperAdmin = () => me()?.role === 'superadministrador' && me()?.active === true;
 export const isManagement = () => isAdmin() || isSuperAdmin();
 export const allowedPage = p => {
-    if (isAdmin()) return ['dashboard','usuarios','admin-atendimentos','admin-detalhe','admin-clientes','configuracoes','funcoes'].includes(p);
+    if (isAdmin()) return ['dashboard','usuarios','admin-atendimentos','admin-detalhe','admin-clientes','configuracoes'].includes(p);
     if (isSuperAdmin()) return ['dashboard','administradores','configuracoes'].includes(p);
     if (isOps()) return ['dashboard','clientes','atendimento','ocorrencia','relatorios','usuarios'].includes(p);
     return me()?.role === 'supervisor' && ['dashboard','atendimento','cliente-ficha'].includes(p);

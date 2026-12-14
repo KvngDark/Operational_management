@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { state } from '../js/core/state.js?v=6.4.0';
-import { allowedPage,isAdmin,isSuperAdmin,isOps } from '../js/core/permissions.js?v=6.4.0';
-import { go,loadView } from '../js/core/navigation.js?v=6.4.0';
-import { clearSession,acceptSession } from '../js/services/auth.js?v=6.4.0';
-import { loadProfiles } from '../js/services/data.js?v=6.4.0';
-import { loadAdminView } from '../js/admin/service.js?v=6.4.0';
-import { registerActions } from '../js/core/actions.js?v=6.4.0';
+import { state } from '../js/core/state.js?v=6.3.4';
+import { allowedPage,isAdmin,isSuperAdmin,isOps } from '../js/core/permissions.js?v=6.3.4';
+import { go,loadView } from '../js/core/navigation.js?v=6.3.4';
+import { clearSession,acceptSession } from '../js/services/auth.js?v=6.3.4';
+import { loadProfiles } from '../js/services/data.js?v=6.3.4';
+import { loadAdminView } from '../js/admin/service.js?v=6.3.4';
+import { registerActions } from '../js/core/actions.js?v=6.3.4';
 const root={innerHTML:'',listeners:{},addEventListener(name,fn){this.listeners[name]=fn;}};
 globalThis.document={querySelector:()=>root,querySelectorAll:()=>[],createElement:()=>({remove(){}}),body:{append(){}}};
 const people=[{id:'a',name:'Admin',role:'administrador',active:true},{id:'s',name:'Técnico <teste>',role:'supervisor',active:true},{id:'o',name:'Operacional',role:'operacional',active:true},{id:'super',name:'Proprietário',role:'superadministrador',active:true}];
@@ -18,7 +18,6 @@ globalThis.fetch=async(url,opts)=>{
   const path=new URL(url).pathname.split('/').pop(), body=opts.body?JSON.parse(opts.body):{};
   calls.push({path,body}); let result;
   if(path==='profiles') result=people.filter(p=>p.id===state.session.user.id);
-  else if(path==='go64_my_permissions') result={base_role:people.find(p=>p.id===state.user).role,permissions:[]};
   else if(path==='go62_people') result=isSuperAdmin()?[people[0]]:[people[1],people[2]];
   else if(path==='go62_dashboard') result={total:12,pending:4,progress:3,done:5,assigned:7,created:5,closed_by:2,notes_by:3,employee:body.p_employee?people[1]:null};
   else if(path==='go62_appointments') result=body.p_status==='concluido'?[]:[row];

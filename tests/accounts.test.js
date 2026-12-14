@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { state } from '../js/core/state.js?v=6.4.0';
-import { accountRoles, canEditAccount, createAccount, updateAccount } from '../js/admin/accounts.js?v=6.4.0';
-import { statusCharts, statusDistribution, activityChart } from '../js/admin/charts.js?v=6.4.0';
-import { peopleView } from '../js/admin/views.js?v=6.4.0';
-import { resetAdmin } from '../js/admin/service.js?v=6.4.0';
+import { state } from '../js/core/state.js?v=6.3.4';
+import { accountRoles, canEditAccount, createAccount, updateAccount } from '../js/admin/accounts.js?v=6.3.4';
+import { statusCharts, statusDistribution, activityChart } from '../js/admin/charts.js?v=6.3.4';
+import { peopleView } from '../js/admin/views.js?v=6.3.4';
+import { resetAdmin } from '../js/admin/service.js?v=6.3.4';
 const people = [{id:'root',name:'Raiz',role:'superadministrador',active:true},{id:'a',name:'Admin',role:'administrador',active:true},{id:'s',name:'<teste>',role:'supervisor',active:true},{id:'b',name:'Outro admin',role:'administrador',active:true},{id:'o',name:'Operacional',role:'operacional',active:true}];
 const calls=[];
 function login(id){state.user=id;state.data.people=people;state.session={access_token:'mock',expires_at:Date.now()/1000+3600};resetAdmin();state.admin.people=people.filter(p=>p.role!=='superadministrador');calls.length=0;}

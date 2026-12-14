@@ -58,7 +58,3 @@ Para mudar o cadastro, use `js/admin/accounts.js` e o formulário em `js/admin/v
 ## 6.3.3
 
 Regras visuais de execução ficam em js/core/permissions.js; formulários e eventos em js/views/records.js, js/views/dialogs.js e js/core/actions.js; persistência em js/services/data.js. Ao mudar permissões, atualize também a função SQL add_record_event e seus testes.
-
-## Manutenção de funções personalizadas
-
-Ao adicionar uma ação ao catálogo, altere tanto `js/core/access.js` quanto o catálogo e a validação correspondente no SQL privado. Escreva teste de acesso permitido e negado, incluindo chamadas diretas à API. Não confie na ocultação de botões. Não use novamente migrações antigas para reverter mudanças de permissões; elas podem substituir regras de negócio atuais.

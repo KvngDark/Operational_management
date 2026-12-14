@@ -23,7 +23,6 @@ export const state = {
     bench: '',
     busy: false,
     loginMessage: '',
-    access: null,
     admin: null,
     adminReturn: null,
     summary: {},

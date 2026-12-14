@@ -1,9 +1,9 @@
 /** Sessão, renovação de token, MFA e encerramento por inatividade. */
-import { IDLE_MS } from '../config.js?v=6.4.0';
-import { state } from '../core/state.js?v=6.4.0';
-import { hidePrivate } from './addresses.js?v=6.4.0';
-import { request } from './api.js?v=6.4.0';
-import { render, renderLogin } from '../views/layout.js?v=6.4.0';
+import { IDLE_MS } from '../config.js?v=6.3.4';
+import { state } from '../core/state.js?v=6.3.4';
+import { hidePrivate } from './addresses.js?v=6.3.4';
+import { request } from './api.js?v=6.3.4';
+import { render, renderLogin } from '../views/layout.js?v=6.3.4';
 
 export function acceptSession(out) {
     state.session = { ...out, expires_at: out.expires_at || Math.floor(Date.now() / 1000) + (out.expires_in || 3600) };
@@ -85,7 +85,6 @@ export function clearSession() {
     state.city = state.cityUF = '';
     state.cityExact = false;
     state.recordReturn = null;
-    state.access = null;
     state.admin = null;
     state.adminReturn = null;
     state.summary = {};

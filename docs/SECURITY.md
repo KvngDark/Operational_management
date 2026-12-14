@@ -35,7 +35,3 @@ A migração 19 verifica no banco o perfil ativo, o responsável pelo atendiment
 ## 6.3.4 — Relatos de atendimento
 
 A migração 20 mantém as verificações e bloqueios da 19. Marca somente novos relatos preenchidos de conclusão e fornece uma RPC de leitura limitada a 10 relatos de outros atendimentos do mesmo cliente, não arquivados, quando o usuário é o supervisor ativo responsável pelo chamado consultado. Não libera o restante do histórico de outros supervisores. Conclusões sem relato mantêm evento de auditoria; ocorrências continuam exigindo justificativa. Homologue a negativa de acesso usando um chamado de outro supervisor e uma conta desativada, e valide o acesso a visitas anteriores em um cliente de teste.
-
-## 6.4 — Restrições configuráveis
-
-Somente administrador ativo administra funções. Cada função é um subconjunto de ações de um perfil base operacional ou supervisor; não permite promoção, acesso transversal a atendimentos, leitura de contatos de outros clientes ou alteração do histórico. Os perfis padrão mantêm comportamento anterior. As mudanças são auditadas no esquema privado; a interface não é fronteira de segurança. Novas escritas autenticadas nas tabelas clientes, registros e eventos passam por triggers de validação. O escopo de leitura continua determinado pelas políticas anteriores. Homologue as migrações antes de usar dados reais.

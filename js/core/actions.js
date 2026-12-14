@@ -1,18 +1,15 @@
-import { hasPermission, recordPermission } from './access.js?v=6.4.0';
-import { canClose, canObserve } from './permissions.js?v=6.4.0';
-import { assignRole, deleteRole, eligible, loadRoles, saveRole } from '../admin/roles.js?v=6.4.0';
 /** Controladores de eventos da interface e submissão dos formulários. */
-import { createAccount, updateAccount, canEditAccount } from '../admin/accounts.js?v=6.4.0';
-import { SIZE, TEST_PREFIX } from '../config.js?v=6.4.0';
-import { go, loadView, refreshList } from './navigation.js?v=6.4.0';
-import { canChangeRecordStatus, canExecuteRecord, canReturnPending, isOps, isAdmin, isManagement, me } from './permissions.js?v=6.4.0';
-import { state } from './state.js?v=6.4.0';
-import { hidePrivate, readPrivate } from '../services/addresses.js?v=6.4.0';
-import { getRows, request, rpc } from '../services/api.js?v=6.4.0';
-import { acceptSession, clearSession, ensureToken, mfa, resetIdle } from '../services/auth.js?v=6.4.0';
-import { exportCsv, loadProfiles, lookupClients, readClient, returnPending, saveEvent } from '../services/data.js?v=6.4.0';
-import { $ } from '../utils/formatters.js?v=6.4.0';
-import { render, renderLogin } from '../views/layout.js?v=6.4.0';
+import { createAccount, updateAccount, canEditAccount } from '../admin/accounts.js?v=6.3.4';
+import { SIZE, TEST_PREFIX } from '../config.js?v=6.3.4';
+import { go, loadView, refreshList } from './navigation.js?v=6.3.4';
+import { canChangeRecordStatus, canExecuteRecord, canReturnPending, isOps, isAdmin, isManagement, me } from './permissions.js?v=6.3.4';
+import { state } from './state.js?v=6.3.4';
+import { hidePrivate, readPrivate } from '../services/addresses.js?v=6.3.4';
+import { getRows, request, rpc } from '../services/api.js?v=6.3.4';
+import { acceptSession, clearSession, ensureToken, mfa, resetIdle } from '../services/auth.js?v=6.3.4';
+import { exportCsv, loadProfiles, lookupClients, readClient, returnPending, saveEvent } from '../services/data.js?v=6.3.4';
+import { $ } from '../utils/formatters.js?v=6.3.4';
+import { render, renderLogin } from '../views/layout.js?v=6.3.4';
 
 export async function run(fn) {
     if (state.busy)
@@ -88,26 +85,6 @@ function handleClick(e) {
                 render(); return;
             }
             const admin = state.admin;
-            if (a.startsWith('admin-role-')) {
-                if (!isAdmin()) throw Error('Sem permissão.');
-                if (a === 'admin-role-assign') {
-                    if (state.page !== 'usuarios' || state.detail || !eligible(admin.people.find(p=>p.id===x))) throw Error('Conta não elegível.');
-                    await loadRoles(); admin.assignUser=x; admin.createUser=false; admin.editUser='';
-                } else if (a === 'admin-role-unselect') admin.assignUser='';
-                else {
-                    if (state.page !== 'funcoes') throw Error('Página não autorizada.');
-                    if (a === 'admin-role-delete') {
-                        if (!confirm('Excluir esta função? O histórico de alterações será preservado.')) return;
-                        await deleteRole(x); await loadRoles(); admin.roleForm=false; admin.roleEdit='';
-                        state.note='Função excluída.';
-                    } else if (['admin-role-new','admin-role-edit','admin-role-cancel'].includes(a)) {
-                        if (a==='admin-role-edit' && !admin.roles.some(r=>r.id===x)) throw Error('Função indisponível.');
-                        admin.roleForm=a!=='admin-role-cancel'; admin.roleEdit=a==='admin-role-edit'?x:'';
-                        admin.roleBase='operacional'; admin.roleDraft='';
-                    } else throw Error('Ação não autorizada.');
-                }
-                render(); return;
-            }
             if (a === 'admin-client' && isAdmin()) {
                 await go('admin-clientes', x);
                 return;
@@ -115,7 +92,6 @@ function handleClick(e) {
             if (a === 'admin-account-new' || a === 'admin-account-edit' || a === 'admin-account-cancel') {
                 if (!(state.page === 'administradores' || (state.page === 'usuarios' && !state.detail))) throw Error('Página não autorizada.');
                 if (a === 'admin-account-edit' && !canEditAccount(admin.people.find(p => p.id === x))) throw Error('Conta não autorizada.');
-                admin.assignUser='';
                 admin.createUser = a === 'admin-account-new';
                 admin.editUser = a === 'admin-account-edit' ? x : '';
                 render(); return;
@@ -136,7 +112,7 @@ function handleClick(e) {
                 admin.status = x === 'todos' ? '' : x; admin.offset = 0;
             } else if (a === 'admin-page') {
                 if (x === 'next' && !admin.more) return;
-                admin.createUser = false; admin.editUser = ''; admin.assignUser='';
+                admin.createUser = false; admin.editUser = '';
                 admin.offset = Math.max(0, admin.offset + (x === 'next' ? SIZE : -SIZE));
             } else if (a === 'admin-history' && isAdmin()) {
                 if (x === 'next' && !admin.historyMore) return;
@@ -183,10 +159,8 @@ function handleClick(e) {
             render();
         }
         else if (a === 'new' || a === 'edit' || a === 'close') {
-            if (a === 'close' && !canClose(state.data.records.find(r => r.id === x)))
+            if (a === 'close' && !canChangeRecordStatus(state.data.records.find(r => r.id === x)))
                 throw Error('Sem permissão para dar baixa neste registro.');
-            if (a==='new' && !hasPermission(x==='client'?'client_create':recordPermission(x,'create'))) throw Error('Sua função não permite cadastrar.');
-            if (a==='edit' && !hasPermission('client_edit')) throw Error('Sua função não permite editar.');
             state.modal = { kind: a === 'edit' ? 'client' : a === 'close' ? 'close' : x, id: a === 'new' ? y : x };
             if (a === 'edit') {
                 try {
@@ -203,8 +177,6 @@ function handleClick(e) {
             render();
         }
         else if (a === 'archive-client' || a === 'archive-record') {
-            const record=state.data.records.find(r=>r.id===x);
-            if (a==='archive-client' ? !hasPermission('client_archive') : (!record || !hasPermission(recordPermission(record.kind,'archive')))) throw Error('Sua função não permite remover.');
             let reason = prompt('Informe a justificativa da remoção. O histórico será preservado.');
             if (!reason?.trim())
                 return;
@@ -288,10 +260,6 @@ function handleChange(e) {
     if (state.busy || !state.user)
         return;
     let k = e.target.id, v = e.target.value;
-    if (k==='role-base' && isAdmin() && state.page==='funcoes' && !state.admin.roleEdit) {
-        state.admin.roleDraft=e.target.form?.elements.name?.value || '';
-        state.admin.roleBase=v==='supervisor'?'supervisor':'operacional'; render(); return;
-    }
     if (k === 'admin-status' && isAdmin()) {
         if (!['','pendente','em_andamento','concluido'].includes(v)) return;
         state.admin.status = v; state.admin.offset = 0;
@@ -401,13 +369,6 @@ function handleSubmit(e) {
         });
         return;
     }
-    if (id==='admin-role-form' && isAdmin() && state.page==='funcoes' && state.admin.roleForm) {
-        const checked = new FormData(e.target).getAll('permission');
-        run(async()=>{await saveRole(f,checked);state.admin.roleForm=false;state.admin.roleEdit='';await loadRoles();state.note='Função salva.';render();});return;
-    }
-    if (id==='admin-role-assignment' && isAdmin() && state.page==='usuarios' && !state.detail) {
-        run(async()=>{await assignRole(state.admin.assignUser,String(f.role||''));state.admin.assignUser='';await loadView();state.note='Permissões atualizadas.';render();});return;
-    }
     if (['admin-create-account','admin-edit-account'].includes(id) && isManagement()) {
         if (!(state.page === 'administradores' || (state.page === 'usuarios' && !state.detail))) return;
         run(async () => {
@@ -430,7 +391,7 @@ function handleSubmit(e) {
         return;
     }
     if (id === 'admin-search'  && isManagement()) {
-        state.admin.createUser = false; state.admin.editUser = ''; state.admin.assignUser='';
+        state.admin.createUser = false; state.admin.editUser = '';
         state.admin.search = String(f.search || '').trim().slice(0,120);
         state.admin.offset = 0;
         run(async () => { await loadView(); render(); });
@@ -455,7 +416,7 @@ function handleSubmit(e) {
     }
     if (id === 'observation') {
         const record = state.data.records.find(r => r.id === f.id);
-        if (!canObserve(record) || state.detail !== f.id) return;
+        if (!canExecuteRecord(record) || state.detail !== f.id) return;
         run(async () => {
             const body = String(f.body || '').trim();
             if (!body || body.length > 12000) throw Error('Informe uma observação (até 12000 caracteres).');
@@ -468,7 +429,7 @@ function handleSubmit(e) {
     if (id === 'dialog-form' && state.modal?.kind === 'close') {
         const modal = state.modal;
         const record = state.data.records.find(r => r.id === modal.id);
-        if (!canClose(record)) return;
+        if (!canChangeRecordStatus(record)) return;
         modal.reason = String(f.reason || '').trim();
         run(async () => {
             await saveEvent(modal.id, 'baixa', modal.reason);
@@ -485,7 +446,7 @@ function handleSubmit(e) {
             return;
         if (state.modal.kind === 'client') {
             state.summaryCache = null;
-            if (!hasPermission(state.modal.id?'client_edit':'client_create'))
+            if (me().role !== 'operacional')
                 throw Error('Sem permissão.');
             if (state.modal.id && !state.clientMap.get(state.modal.id)?.name.startsWith(TEST_PREFIX))
                 throw Error('Edite apenas clientes de teste.');
@@ -504,7 +465,6 @@ function handleSubmit(e) {
             state.note = 'Cliente salvo. Escolha o supervisor ao criar o atendimento.';
         }
         else {
-            if (!hasPermission(recordPermission(state.modal.kind,'create'))) throw Error('Sua função não permite cadastrar.');
             let c = state.modal.choices?.find(c => c.id === f.client);
             if (!c?.name.startsWith(TEST_PREFIX))
                 throw Error('Use apenas clientes de teste.');

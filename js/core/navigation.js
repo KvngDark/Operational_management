@@ -1,15 +1,14 @@
-import { loadAccess } from './access.js?v=6.4.0';
 /** Navegação, carregamento de telas e atualização paginada. */
-import { SIZE } from '../config.js?v=6.4.0';
-import { allowedPage, isOps, isManagement } from './permissions.js?v=6.4.0';
-import { state } from './state.js?v=6.4.0';
-import { hidePrivate, readPrivate, setPrivate } from '../services/addresses.js?v=6.4.0';
-import { getRows, pageRows } from '../services/api.js?v=6.4.0';
-import { ensureToken } from '../services/auth.js?v=6.4.0';
-import { getSummary, loadProfiles, loadVisitReports, mapEvent, mapRecord, paged, readClient, readRecord, setClients } from '../services/data.js?v=6.4.0';
-import { addSearch, clientSelect, eventParams, eventSelect, recordParams } from '../services/queries.js?v=6.4.0';
-import { loadAdminView, resetAdmin } from '../admin/service.js?v=6.4.0';
-import { render } from '../views/layout.js?v=6.4.0';
+import { SIZE } from '../config.js?v=6.3.4';
+import { allowedPage, isOps, isManagement } from './permissions.js?v=6.3.4';
+import { state } from './state.js?v=6.3.4';
+import { hidePrivate, readPrivate, setPrivate } from '../services/addresses.js?v=6.3.4';
+import { getRows, pageRows } from '../services/api.js?v=6.3.4';
+import { ensureToken } from '../services/auth.js?v=6.3.4';
+import { getSummary, loadProfiles, loadVisitReports, mapEvent, mapRecord, paged, readClient, readRecord, setClients } from '../services/data.js?v=6.3.4';
+import { addSearch, clientSelect, eventParams, eventSelect, recordParams } from '../services/queries.js?v=6.3.4';
+import { loadAdminView, resetAdmin } from '../admin/service.js?v=6.3.4';
+import { render } from '../views/layout.js?v=6.3.4';
 
 export function markTiming(t, n) {
     state.bench = 'Última consulta da tela: ' + Math.round(performance.now() - t) + ' ms · ' + (state.calls - n) + ' requisição(ões) HTTP · páginas de até ' + SIZE + ' itens.';
@@ -24,7 +23,6 @@ export async function loadView() {
     state.data.records = [];
     state.events = [];
     state.more = {};
-    if (!isManagement()) await loadAccess();
     if (isManagement()) {
         if (!state.admin) resetAdmin();
         await loadAdminView();

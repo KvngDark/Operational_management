@@ -1,11 +1,3 @@
-# 6.4.0 — Funções e permissões personalizadas
-
-- Catálogo de 14 ações configuráveis (10 do operacional, 4 do supervisor). Criação, edição, vinculação e exclusão de funções sem vínculos pelo administrador.
-- Funcionários sem função personalizada conservam as permissões do perfil base; perfis administrativos e leitura permanecem fixos.
-- Proteção de escrita por triggers privados no banco; auditoria de mudanças de funções e vínculos.
-- Interface mostra a função do funcionário e oculta ações não permitidas. A consulta de permissões usa uma RPC por atualização de tela operacional.
-- Migrações privadas 21A–21F; Edge Function inalterada. 30 testes de frontend com API simulada aprovados. Sem validação real do SQL ou navegador completo.
-
 # 6.3.4 — Relato opcional de atendimento
 
 - Conclusão de atendimento com ou sem relato; motivo de pendência continua obrigatório.

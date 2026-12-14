@@ -51,8 +51,3 @@
 .chart-legend-row:focus-visible,.admin-bar-row:focus-visible { outline:2px solid var(--chart-blue); outline-offset:2px; }
 @media(max-width:950px) { .admin-chart-grid { grid-template-columns:1fr; } }
 @media(max-width:480px) { .admin-donut-layout { justify-content:center; } .admin-chart-legend { flex-basis:100%; } .account-grid { grid-template-columns:1fr; } }
-
-/* Funções personalizadas */
-.role-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px;margin:12px 0}
-.role-check{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--border,#e2e8f0);border-radius:10px;background:#f8fafc;font-size:14px;line-height:1.4}
-.role-check input{width:auto;flex:0 0 auto;margin-top:3px;accent-color:#087f76}
