@@ -1,15 +1,15 @@
 /** Controladores de eventos da interface e submissão dos formulários. */
-import { createAccount, updateAccount, canEditAccount } from '../admin/accounts.js?v=6.3.2';
-import { SIZE, TEST_PREFIX } from '../config.js?v=6.3.2';
-import { go, loadView, refreshList } from './navigation.js?v=6.3.2';
-import { canReturnPending, isOps, isAdmin, isManagement, me } from './permissions.js?v=6.3.2';
-import { state } from './state.js?v=6.3.2';
-import { hidePrivate, readPrivate } from '../services/addresses.js?v=6.3.2';
-import { getRows, request, rpc } from '../services/api.js?v=6.3.2';
-import { acceptSession, clearSession, ensureToken, mfa, resetIdle } from '../services/auth.js?v=6.3.2';
-import { exportCsv, loadProfiles, lookupClients, readClient, returnPending, saveEvent } from '../services/data.js?v=6.3.2';
-import { $ } from '../utils/formatters.js?v=6.3.2';
-import { render, renderLogin } from '../views/layout.js?v=6.3.2';
+import { createAccount, updateAccount, canEditAccount } from '../admin/accounts.js?v=6.3.3';
+import { SIZE, TEST_PREFIX } from '../config.js?v=6.3.3';
+import { go, loadView, refreshList } from './navigation.js?v=6.3.3';
+import { canChangeRecordStatus, canExecuteRecord, canReturnPending, isOps, isAdmin, isManagement, me } from './permissions.js?v=6.3.3';
+import { state } from './state.js?v=6.3.3';
+import { hidePrivate, readPrivate } from '../services/addresses.js?v=6.3.3';
+import { getRows, request, rpc } from '../services/api.js?v=6.3.3';
+import { acceptSession, clearSession, ensureToken, mfa, resetIdle } from '../services/auth.js?v=6.3.3';
+import { exportCsv, loadProfiles, lookupClients, readClient, returnPending, saveEvent } from '../services/data.js?v=6.3.3';
+import { $ } from '../utils/formatters.js?v=6.3.3';
+import { render, renderLogin } from '../views/layout.js?v=6.3.3';
 
 export async function run(fn) {
     if (state.busy)
@@ -57,7 +57,7 @@ function handleClick(e) {
     if (!b || state.busy || !state.user || b.disabled)
         return;
     let [a, x, y] = b.dataset.action.split(':');
-    if (!isOps() && ['new', 'edit', 'close', 'status', 'lookup', 'archive-client', 'archive-record', 'csv', 'print', 'benchmark'].includes(a))
+    if (!isOps() && ['new', 'edit', 'lookup', 'archive-client', 'archive-record', 'csv', 'print', 'benchmark'].includes(a))
         return;
     if (a === 'menu') {
         state.menu = !state.menu;
@@ -159,6 +159,8 @@ function handleClick(e) {
             render();
         }
         else if (a === 'new' || a === 'edit' || a === 'close') {
+            if (a === 'close' && !canChangeRecordStatus(state.data.records.find(r => r.id === x)))
+                throw Error('Sem permissão para dar baixa neste registro.');
             state.modal = { kind: a === 'edit' ? 'client' : a === 'close' ? 'close' : x, id: a === 'new' ? y : x };
             if (a === 'edit') {
                 try {
@@ -219,8 +221,12 @@ function handleClick(e) {
         }
         else if (a === 'status') {
             let r = state.data.records.find(r => r.id === x);
-            if (!r || r.status === 'concluido')
-                return;
+            if (!canChangeRecordStatus(r))
+                throw Error('Sem permissão para alterar este status.');
+            if (canReturnPending(r)) {
+                state.modal = { kind: 'return-pending', id: x, reason: '' };
+                render(); return;
+            }
             await saveEvent(x, 'status', '', r.status === 'pendente' ? 'em_andamento' : 'pendente');
             state.note = 'Status atualizado.';
             render();
@@ -408,18 +414,35 @@ function handleSubmit(e) {
         });
         return;
     }
+    if (id === 'observation') {
+        const record = state.data.records.find(r => r.id === f.id);
+        if (!canExecuteRecord(record) || state.detail !== f.id) return;
+        run(async () => {
+            const body = String(f.body || '').trim();
+            if (!body || body.length > 12000) throw Error('Informe uma observação (até 12000 caracteres).');
+            await saveEvent(f.id, 'observacao', body);
+            state.note = 'Observação registrada.';
+            render();
+        });
+        return;
+    }
+    if (id === 'dialog-form' && state.modal?.kind === 'close') {
+        const modal = state.modal;
+        if (!canChangeRecordStatus(state.data.records.find(r => r.id === modal.id))) return;
+        modal.reason = String(f.reason || '').trim();
+        run(async () => {
+            if (!modal.reason || modal.reason.length > 12000) throw Error('Justificativa obrigatória (até 12000 caracteres).');
+            await saveEvent(modal.id, 'baixa', modal.reason);
+            state.modal = null;
+            state.note = 'Baixa registrada. Publicação original preservada.';
+            render();
+        });
+        return;
+    }
     if (!isOps())
         return;
     run(async () => {
-        if (id === 'observation') {
-            if (!f.body.trim())
-                throw Error('Informe uma observação.');
-            await saveEvent(f.id, 'observacao', f.body.trim());
-            state.note = 'Observação registrada.';
-            render();
-            return;
-        }
-        if (!state.modal)
+        if (id !== 'dialog-form' || !state.modal)
             return;
         if (state.modal.kind === 'client') {
             state.summaryCache = null;
@@ -440,12 +463,6 @@ function handleSubmit(e) {
                 throw Error('Não foi possível confirmar o cadastro.');
             await go('clientes', cid);
             state.note = 'Cliente salvo. Escolha o supervisor ao criar o atendimento.';
-        }
-        else if (state.modal.kind === 'close') {
-            if (!f.reason.trim())
-                throw Error('Justificativa obrigatória.');
-            await saveEvent(state.modal.id, 'baixa', f.reason.trim());
-            state.note = 'Baixa registrada. Publicação original preservada.';
         }
         else {
             let c = state.modal.choices?.find(c => c.id === f.client);

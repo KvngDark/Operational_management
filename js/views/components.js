@@ -1,9 +1,9 @@
 /** Componentes reutilizáveis de interface. */
-import { SIZE } from '../config.js?v=6.3.2';
-import { clientName, isOps, name } from '../core/permissions.js?v=6.3.2';
-import { state } from '../core/state.js?v=6.3.2';
-import { date, esc, kinds, labels, statuses } from '../utils/formatters.js?v=6.3.2';
-import { icon } from './icons.js?v=6.3.2';
+import { SIZE } from '../config.js?v=6.3.3';
+import { clientName, isOps, name } from '../core/permissions.js?v=6.3.3';
+import { state } from '../core/state.js?v=6.3.3';
+import { date, esc, kinds, labels, statuses } from '../utils/formatters.js?v=6.3.3';
+import { icon } from './icons.js?v=6.3.3';
 
 export const pill = s => `<span class="pill ${esc(s)}">${esc(statuses[s])}</span>`;
 

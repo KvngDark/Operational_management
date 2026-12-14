@@ -1,5 +1,5 @@
 /** Permissões de apresentação e seletores de dados. A autorização real pertence ao Supabase. */
-import { state } from './state.js?v=6.3.2';
+import { state } from './state.js?v=6.3.3';
 
 export const me = () => state.data.people.find(p => p.id === state.user);
 
@@ -15,10 +15,19 @@ export const allEvents = () => visibleRecords().flatMap(r => r.events.map(e => (
 
 export const isOps = () => me()?.role === 'operacional';
 
-/** Exceção de escrita: somente um atendimento próprio em andamento. O banco revalida. */
-export const canReturnPending = record => me()?.role === 'supervisor' && me()?.active === true
-    && !!record && record.kind === 'atendimento' && record.supervisor === state.user
-    && record.status === 'em_andamento';
+/** Execução de atendimentos pelo supervisor responsável; ocorrências permanecem no operacional. */
+export function canExecuteRecord(record) {
+    const person = me();
+    if (!person?.active || !record || record.archived_at || record.archivedAt) return false;
+    if (record.kind === 'atendimento') return person.role === 'supervisor' && record.supervisor === state.user;
+    return record.kind === 'ocorrencia' && person.role === 'operacional';
+}
+
+export const canReturnPending = record => canExecuteRecord(record)
+    && record.kind === 'atendimento' && record.status === 'em_andamento';
+
+export const canChangeRecordStatus = record => canExecuteRecord(record)
+    && ['pendente', 'em_andamento'].includes(record.status);
 
 export const isAdmin = () => me()?.role === 'administrador' && me()?.active === true;
 export const isSuperAdmin = () => me()?.role === 'superadministrador' && me()?.active === true;

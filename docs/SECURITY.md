@@ -27,3 +27,7 @@ A Edge Function valida o token com Auth mesmo com a verificação legada do gate
 
 ## 6.3.2 — Ficha de clientes
 As RPCs de leitura administrativa revalidam o papel administrador ativo. Não há novos grants de leitura direta de endereços. `go4_address` preserva MFA conforme configuração e grava auditoria; supervisor continua restrito por `can_client` e RLS. Acesso administrativo é de leitura; cliente arquivado fica fora das novas consultas. Valide o acesso cruzado com contas distintas e dados sintéticos antes da produção.
+
+## 6.3.3 — Execução de atendimentos
+
+A migração 19 verifica no banco o perfil ativo, o responsável pelo atendimento, o escopo RLS equivalente, o arquivamento e as transições permitidas. Usa bloqueio de linha e grava o evento na mesma transação. Operacional não pode executar eventos de atendimentos; conserva as ações nas ocorrências. Teste também chamadas diretas a add_record_event e go51_return_pending por perfis incorretos, duas baixas simultâneas, tentativas sem justificativa e acesso a registros de outro supervisor. A migração não é distribuída no site público.

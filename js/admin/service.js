@@ -1,9 +1,9 @@
 /** Consultas administrativas. Os papéis são revalidados pelas RPCs. */
-import { SIZE } from '../config.js?v=6.3.2';
-import { state } from '../core/state.js?v=6.3.2';
-import { readPrivate, setPrivate } from '../services/addresses.js?v=6.3.2';
-import { rpc } from '../services/api.js?v=6.3.2';
-import { isAdmin, isSuperAdmin } from '../core/permissions.js?v=6.3.2';
+import { SIZE } from '../config.js?v=6.3.3';
+import { state } from '../core/state.js?v=6.3.3';
+import { readPrivate, setPrivate } from '../services/addresses.js?v=6.3.3';
+import { rpc } from '../services/api.js?v=6.3.3';
+import { isAdmin, isSuperAdmin } from '../core/permissions.js?v=6.3.3';
 
 export function resetAdmin() {
     state.admin = { summary: {}, people: [], records: [], detail: null, client: null, clients: [], offset: 0, historyOffset: 0, more: false, historyMore: false, search: '', createUser: false, editUser: '', status: '', employee: '' };

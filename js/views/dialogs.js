@@ -1,8 +1,8 @@
 /** Formulários modais. */
-import { me } from '../core/permissions.js?v=6.3.2';
-import { state } from '../core/state.js?v=6.3.2';
-import { esc, kinds } from '../utils/formatters.js?v=6.3.2';
-import { btn, field, options } from './components.js?v=6.3.2';
+import { me } from '../core/permissions.js?v=6.3.3';
+import { state } from '../core/state.js?v=6.3.3';
+import { esc, kinds } from '../utils/formatters.js?v=6.3.3';
+import { btn, field, options } from './components.js?v=6.3.3';
 
 export function dialogHtml() {
     if (!state.modal)
@@ -19,7 +19,7 @@ export function dialogHtml() {
     }
     else if (state.modal.kind === 'close') {
         title = 'Confirmar baixa';
-        inner = '<p class="subtitle" style="margin-bottom:15px">A justificativa é obrigatória. A publicação original e todos os eventos anteriores serão preservados.</p>' + field('Justificativa da conclusão *', '<textarea name="reason" required placeholder="Informe o motivo da baixa…"></textarea>');
+        inner = '<p class="subtitle" style="margin-bottom:15px">A justificativa é obrigatória. A publicação original e todos os eventos anteriores serão preservados.</p>' + field('Justificativa da conclusão *', `<textarea name="reason" required maxlength="12000" placeholder="Informe o motivo da baixa…">${esc(state.modal.reason || '')}</textarea>`);
     }
     else {
         title = 'Novo ' + kinds[state.modal.kind].toLowerCase();

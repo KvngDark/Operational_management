@@ -1,6 +1,6 @@
 /** Consulta autorizada e estado temporário dos endereços. */
-import { state } from '../core/state.js?v=6.3.2';
-import { rpc } from './api.js?v=6.3.2';
+import { state } from '../core/state.js?v=6.3.3';
+import { rpc } from './api.js?v=6.3.3';
 
 export function hidePrivate() {
     state.privateAddress = null;

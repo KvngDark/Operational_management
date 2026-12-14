@@ -54,3 +54,7 @@ Para modificar dashboards administrativos, use `js/admin/views.js`, `js/admin/se
 ## Versão 6.3
 
 Para mudar o cadastro, use `js/admin/accounts.js` e o formulário em `js/admin/views.js`, além da Edge Function e RPCs privadas. Para ajustar gráficos, use `js/admin/charts.js` e `css/admin.css`. Em uma nova implantação, configure também `GO_ALLOWED_ORIGINS` na Edge Function. Desativar ou mudar a função de um supervisor não redistribui os chamados; faça o acompanhamento pelo operacional.
+
+## 6.3.3
+
+Regras visuais de execução ficam em js/core/permissions.js; formulários e eventos em js/views/records.js, js/views/dialogs.js e js/core/actions.js; persistência em js/services/data.js. Ao mudar permissões, atualize também a função SQL add_record_event e seus testes.

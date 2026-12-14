@@ -1,8 +1,8 @@
 /** Listagem e ficha de clientes. */
-import { isOps, me, visibleClients } from '../core/permissions.js?v=6.3.2';
-import { state } from '../core/state.js?v=6.3.2';
-import { esc } from '../utils/formatters.js?v=6.3.2';
-import { addressPanel, btn, control, empty, heading, pager, panel, table } from './components.js?v=6.3.2';
+import { isOps, me, visibleClients } from '../core/permissions.js?v=6.3.3';
+import { state } from '../core/state.js?v=6.3.3';
+import { esc } from '../utils/formatters.js?v=6.3.3';
+import { addressPanel, btn, control, empty, heading, pager, panel, table } from './components.js?v=6.3.3';
 
 export function clientPage() {
     let c = visibleClients().find(c => c.id === state.detail);

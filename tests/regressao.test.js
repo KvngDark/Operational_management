@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { state } from '../js/core/state.js?v=6.3.2';
-import { isOps, allowedPage, canReturnPending } from '../js/core/permissions.js?v=6.3.2';
-import { esc } from '../js/utils/formatters.js?v=6.3.2';
-import { recordParams, eventParams, dayStart, dayEnd, searchValue } from '../js/services/queries.js?v=6.3.2';
-import { acceptSession, clearSession } from '../js/services/auth.js?v=6.3.2';
-import { loadProfiles, paged, saveEvent, returnPending } from '../js/services/data.js?v=6.3.2';
-import { go } from '../js/core/navigation.js?v=6.3.2';
-import { renderLogin } from '../js/views/layout.js?v=6.3.2';
-import { registerActions } from '../js/core/actions.js?v=6.3.2';
+import { state } from '../js/core/state.js?v=6.3.3';
+import { isOps, allowedPage, canExecuteRecord, canChangeRecordStatus, canReturnPending } from '../js/core/permissions.js?v=6.3.3';
+import { esc } from '../js/utils/formatters.js?v=6.3.3';
+import { recordParams, eventParams, dayStart, dayEnd, searchValue } from '../js/services/queries.js?v=6.3.3';
+import { acceptSession, clearSession } from '../js/services/auth.js?v=6.3.3';
+import { loadProfiles, paged, saveEvent, returnPending } from '../js/services/data.js?v=6.3.3';
+import { go } from '../js/core/navigation.js?v=6.3.3';
+import { renderLogin } from '../js/views/layout.js?v=6.3.3';
+import { registerActions } from '../js/core/actions.js?v=6.3.3';
 
 const root = { innerHTML: '', listeners: {}, addEventListener(name, fn) { this.listeners[name] = fn; } };
 globalThis.document = {
@@ -46,7 +46,11 @@ globalThis.fetch = async (url, options) => {
     data = null;
   } else if (u.pathname.endsWith('/add_record_event')) {
     const body = JSON.parse(options.body);
-    events.push({ id: 'e1', record_id: 'r1', actor_id: 'op', actor_name: 'Operacional fictício', actor_role: 'operacional', event_type: body.p_action, body: body.p_body, created_at: record.created_at });
+    const actor = profiles.find(p => p.id === state.user);
+    const old = record.status;
+    if (body.p_action === 'status') record.status = body.p_status;
+    if (body.p_action === 'baixa') record.status = 'concluido';
+    events.unshift({ id: 'e' + (events.length + 1), record_id: 'r1', actor_id: actor.id, actor_name: actor.name, actor_role: actor.role, event_type: body.p_action, body: body.p_body, old_status: body.p_action === 'observacao' ? null : old, new_status: body.p_action === 'observacao' ? null : record.status, created_at: record.created_at });
     data = {};
   } else throw Error('Endpoint inesperado: ' + u.pathname);
   return new Response(JSON.stringify(data), { status: 200 });
@@ -95,7 +99,7 @@ test('Paginação mantém 25 itens e indica página seguinte', () => {
   assert.equal(state.more.records, false);
 });
 
-test('Operacional: painel, lista, filtro, histórico, observação e ficha', async () => {
+test('Operacional: painel, lista, filtro, histórico somente leitura e ficha', async () => {
   await signIn('op');
   assert.equal(isOps(), true);
   assert.equal(allowedPage('clientes'), true);
@@ -107,10 +111,9 @@ test('Operacional: painel, lista, filtro, histórico, observação e ficha', asy
   assert.ok(calls.some(c => c.query.get('client.city') === 'ilike.Itaguaí' && c.query.get('limit') === '26'));
   await go('atendimento', 'r1');
   assert.match(root.innerHTML, /Descrição fictícia/);
-  assert.match(root.innerHTML, /Adicionar observação/);
+  assert.doesNotMatch(root.innerHTML, /Adicionar observação|close:r1|data-action="status:r1"/);
   assert.match(root.innerHTML, /archive-record:r1/);
-  await saveEvent('r1', 'observacao', 'Observação fictícia');
-  assert.equal(state.data.records[0].events[0].body, 'Observação fictícia');
+  await assert.rejects(saveEvent('r1', 'observacao', 'Observação fictícia'), /Sem permissão/);
   await go('clientes', 'c1');
   assert.match(root.innerHTML, /Rua fictícia, 100/);
   assert.match(root.innerHTML, /archive-client:c1/);
@@ -120,7 +123,7 @@ test('Operacional: painel, lista, filtro, histórico, observação e ficha', asy
   assert.match(root.innerHTML, /Contas cadastradas/);
 });
 
-test('Supervisor: apenas painel/atendimentos, consulta de endereço e sem ações de escrita em registro pendente', async () => {
+test('Supervisor: apenas painel/atendimentos, consulta de endereço e ações de execução em registro pendente', async () => {
   await signIn('sup');
   assert.equal(isOps(), false);
   assert.equal(allowedPage('clientes'), false);
@@ -132,7 +135,10 @@ test('Supervisor: apenas painel/atendimentos, consulta de endereço e sem açõe
   await go('atendimento', 'r1');
   assert.match(root.innerHTML, /Rua fictícia, 100/);
   assert.match(root.innerHTML, /Descrição fictícia/);
-  assert.doesNotMatch(root.innerHTML, /Adicionar observação|archive-record:r1|close:r1/);
+  assert.match(root.innerHTML, /Adicionar observação/);
+  assert.match(root.innerHTML, /close:r1/);
+  assert.match(root.innerHTML, /status:r1/);
+  assert.doesNotMatch(root.innerHTML, /archive-record:r1/);
   assert.match(root.innerHTML, /nearby:c1/);
   assert.doesNotMatch(root.innerHTML, /return-pending:r1/);
   clearSession();
@@ -162,7 +168,9 @@ test('Supervisor: modal de pendência, motivo obrigatório, RPC específica, his
   await signIn('sup');
   await go('atendimento', 'r1');
   assert.match(root.innerHTML, /return-pending:r1/);
-  assert.doesNotMatch(root.innerHTML, /Adicionar observação|archive-record:r1|close:r1|data-action="status:r1"/);
+  assert.match(root.innerHTML, /Adicionar observação/);
+  assert.match(root.innerHTML, /close:r1/);
+  assert.doesNotMatch(root.innerHTML, /archive-record:r1|data-action="status:r1"/);
   const click = action => root.listeners.click({target:{closest:()=>({dataset:{action}})}});
   const settled = async () => { while (state.busy) await new Promise(resolve => setImmediate(resolve)); };
   click('return-pending:r1');
@@ -217,4 +225,50 @@ test('Supervisor abre ficha vinculada pelo atendimento, com contatos e sem escri
   assert.ok(calls.some(c=>c.query.get('client_id')==='eq.c1' && c.query.get('supervisor_id')==='eq.sup'));
   await assert.rejects(go('clientes'),/Sem permissão/);
   clearSession();
+});
+
+
+test('Execução: transferência por tipo, perfil ativo e supervisor responsável', async () => {
+  await signIn('sup');
+  const own = {id:'r1',supervisor:'sup',kind:'atendimento',status:'pendente'};
+  assert.equal(canExecuteRecord(own),true);
+  assert.equal(canChangeRecordStatus(own),true);
+  assert.equal(canExecuteRecord({...own,supervisor:'outro'}),false);
+  assert.equal(canExecuteRecord({...own,kind:'ocorrencia'}),false);
+  assert.equal(canExecuteRecord({...own,archived_at:'2026-01-01'}),false);
+  assert.equal(canChangeRecordStatus({...own,status:'concluido'}),false);
+  await signIn('op');
+  assert.equal(canExecuteRecord(own),false);
+  assert.equal(canExecuteRecord({...own,kind:'ocorrencia'}),true);
+  clearSession();
+});
+
+test('Supervisor publica observação, inicia e conclui atendimento pela interface', async () => {
+  record.status = 'pendente'; events=[];
+  await signIn('sup'); await go('atendimento','r1'); registerActions(root);
+  const click = action => root.listeners.click({target:{closest:()=>({dataset:{action}})}});
+  const settled = async () => { while (state.busy) await new Promise(resolve=>setImmediate(resolve)); };
+  const oldFormData = globalThis.FormData;
+  globalThis.FormData = class { constructor(target) {return Object.entries(target.fields);} };
+  const submit = (id,fields) => root.listeners.submit({preventDefault(){},target:{getAttribute:()=>id,fields}});
+  try {
+    submit('observation',{id:'r1',body:'Material faltando <teste>'}); await settled();
+    assert.match(root.innerHTML,/Material faltando &lt;teste&gt;/);
+    click('status:r1'); await settled();
+    assert.equal(record.status,'em_andamento');
+    assert.match(root.innerHTML,/return-pending:r1/);
+    click('close:r1'); await settled();
+    assert.match(root.innerHTML,/Justificativa da conclusão/);
+    submit('dialog-form',{reason:'   '}); await settled();
+    assert.equal(record.status,'em_andamento');
+    submit('dialog-form',{reason:'Serviço realizado'}); await settled();
+    assert.equal(record.status,'concluido');
+    assert.match(root.innerHTML,/Serviço realizado/);
+    assert.doesNotMatch(root.innerHTML,/data-action="close:r1"/);
+    await assert.rejects(saveEvent('r1','baixa','Duplicada'),/Transição inválida/);
+    await signIn('op'); await go('atendimento','r1');
+    assert.match(root.innerHTML,/Serviço realizado/);
+    assert.match(root.innerHTML,/Supervisor fictício/);
+    await assert.rejects(saveEvent('r1','observacao','Sem autorização'),/Sem permissão/);
+  } finally {globalThis.FormData=oldFormData;clearSession();record.status='pendente';}
 });

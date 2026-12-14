@@ -1,14 +1,14 @@
 /** Navegação, carregamento de telas e atualização paginada. */
-import { SIZE } from '../config.js?v=6.3.2';
-import { allowedPage, isOps, isManagement } from './permissions.js?v=6.3.2';
-import { state } from './state.js?v=6.3.2';
-import { hidePrivate, readPrivate, setPrivate } from '../services/addresses.js?v=6.3.2';
-import { getRows, pageRows } from '../services/api.js?v=6.3.2';
-import { ensureToken } from '../services/auth.js?v=6.3.2';
-import { getSummary, loadProfiles, mapEvent, mapRecord, paged, readClient, readRecord, setClients } from '../services/data.js?v=6.3.2';
-import { addSearch, clientSelect, eventParams, eventSelect, recordParams } from '../services/queries.js?v=6.3.2';
-import { loadAdminView, resetAdmin } from '../admin/service.js?v=6.3.2';
-import { render } from '../views/layout.js?v=6.3.2';
+import { SIZE } from '../config.js?v=6.3.3';
+import { allowedPage, isOps, isManagement } from './permissions.js?v=6.3.3';
+import { state } from './state.js?v=6.3.3';
+import { hidePrivate, readPrivate, setPrivate } from '../services/addresses.js?v=6.3.3';
+import { getRows, pageRows } from '../services/api.js?v=6.3.3';
+import { ensureToken } from '../services/auth.js?v=6.3.3';
+import { getSummary, loadProfiles, mapEvent, mapRecord, paged, readClient, readRecord, setClients } from '../services/data.js?v=6.3.3';
+import { addSearch, clientSelect, eventParams, eventSelect, recordParams } from '../services/queries.js?v=6.3.3';
+import { loadAdminView, resetAdmin } from '../admin/service.js?v=6.3.3';
+import { render } from '../views/layout.js?v=6.3.3';
 
 export function markTiming(t, n) {
     state.bench = 'Última consulta da tela: ' + Math.round(performance.now() - t) + ' ms · ' + (state.calls - n) + ' requisição(ões) HTTP · páginas de até ' + SIZE + ' itens.';

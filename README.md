@@ -1,14 +1,14 @@
-# Gestão Operacional 6.3.2
+# Gestão Operacional 6.3.3
 
-Aplicação web responsiva para gestão de clientes, atendimentos e ocorrências. A versão 6.3 mantém a operação da 5.1 e acrescenta gerenciamento de usuários e gráficos administrativos. Cada instalação tem um site e um projeto Supabase próprios, sem `company_id`.
+Aplicação web responsiva para gestão de clientes, atendimentos e ocorrências. A versão 6.3.3 transfere a execução dos atendimentos ao supervisor responsável e preserva os recursos administrativos da 6.3.2. Cada instalação tem um site e um projeto Supabase próprios, sem `company_id`.
 
 ## Funcionalidades
 
 - Superadministrador: painel técnico com contagem de contas, lista, criação e edição de administradores e área inicial de configurações. Uma conta por instalação; não consulta dados de clientes pelo painel.
 - Administrador: indicadores gerais de atendimentos, filtros de status, lista de funcionários, painel individual, detalhes e histórico dos atendimentos. Carteira de clientes com pesquisa, ficha, autor do cadastro, contatos e gráficos de atendimentos. Gráficos interativos por status; cadastro, edição de nome/função e desativação/reativação de contas operacionais, supervisores e outros administradores.
 
-- Operacional: cadastro e edição de clientes, criação de atendimentos e ocorrências, arquivamento com justificativa, observações, status, baixas e relatórios.
-- Supervisor: consulta apenas aos atendimentos atribuídos à sua conta e retorno de em andamento para pendente com justificativa de até 2000 caracteres. Pode abrir a ficha do cliente a partir de atendimento próprio e consultar os contatos e seus próprios atendimentos relacionados. As demais ações de escrita continuam reservadas ao operacional.
+- Operacional: cadastro e edição de clientes, criação e distribuição de atendimentos, criação de ocorrências, arquivamento com justificativa e relatórios. Nos atendimentos, consulta o histórico sem publicar observações, alterar status ou dar baixa. Nas ocorrências, conserva as ações anteriores.
+- Supervisor: consulta e executa somente os atendimentos atribuídos à sua conta. Pode iniciar, publicar observações, retornar para pendente com motivo obrigatório de até 2000 caracteres e dar baixa com justificativa. Pode abrir a ficha do cliente e consultar os contatos e seus próprios atendimentos relacionados. Não cadastra nem arquiva clientes ou atendimentos.
 - Pesquisa por cidade e UF, filtros, paginação de 25 itens e atalho para chamados em aberto na mesma cidade.
 - Sessão em memória, encerramento após 15 minutos de inatividade e consulta autorizada de endereços.
 
@@ -72,3 +72,7 @@ Os 22 testes automatizados locais do front-end com API simulada verificam os flu
 ## Correção 6.3.1
 
 Publique o index.html, a pasta js e os estilos juntos. As URLs de todos os módulos e CSS incluem `?v=6.3.1`; os imports dos testes usam a mesma versão para compartilhar o estado. Em futuras releases, atualize esse marcador de forma consistente em todos os imports e links (ou automatize o versionamento com uma ferramenta de build). Não é necessária migração do banco nem republicação da Edge Function se a versão 6.3 já foi instalada. O painel inicial do administrador possui o botão Novo usuário; o do superadministrador, Novo administrador.
+
+## Atualização 6.3.3
+
+Antes de publicar, aplique a migração privada 19_execucao_supervisor.sql após as migrações 18A–18D. Não é necessário republicar a Edge Function de contas. A operação continua em homologação com clientes identificados por `[TESTE GO]`. Os 24 testes de frontend utilizam API simulada; valide RLS e RPC no banco de testes.

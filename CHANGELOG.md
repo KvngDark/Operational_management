@@ -1,3 +1,10 @@
+# 6.3.3 — Execução de atendimentos pelo supervisor
+
+- Supervisor responsável inicia, registra observações, informa pendência com motivo obrigatório e dá baixa com justificativa. Operacional mantém cadastro, distribuição, arquivamento e consulta de atendimentos; ocorrências mantêm as permissões anteriores.
+- A migração privada 19 centraliza autorização, bloqueio de linha e histórico em add_record_event. A RPC go51_return_pending delega à mesma função.
+- Status concluído não pode ser reaberto; observações adicionais são permitidas, como antes. Preservados os contatos, gráficos e painéis administrativos.
+- 24 testes de frontend com API simulada aprovados. Sem execução no banco remoto.
+
 # 6.3.2 — Carteira e ficha administrativa de clientes
 
 - Administrador consulta clientes ativos (não arquivados), pesquisa por nome, telefone ou cidade, identifica o responsável pelo cadastro e abre ficha com contatos, endereço, gráficos e atendimentos paginados.
