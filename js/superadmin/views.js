@@ -1,7 +1,7 @@
 /** Painel técnico de uma instalação, sem acesso direto aos dados dos clientes. */
-import { state } from '../core/state.js?v=7.0.1';
-import { btn, heading, panel } from '../views/components.js?v=7.0.1';
-import { peopleView } from '../admin/views.js?v=7.0.1';
+import { state } from '../core/state.js?v=7.0.2';
+import { btn, heading, panel } from '../views/components.js?v=7.0.2';
+import { peopleView } from '../admin/views.js?v=7.0.2';
 
 const metric = (name,n) => `<div class="metric admin-stat"><span class="metrichead">${name}</span><strong>${Number(n||0).toLocaleString('pt-BR')}</strong></div>`;
 export function superView() {

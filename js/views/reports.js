@@ -1,8 +1,8 @@
-import { branding,logoSrc } from '../branding/service.js?v=7.0.1';
+import { branding,logoSrc } from '../branding/service.js?v=7.0.2';
 /** Relatórios e consulta de usuários. */
-import { state } from '../core/state.js?v=7.0.1';
-import { esc } from '../utils/formatters.js?v=7.0.1';
-import { btn, empty, filterbar, heading, pager, panel, table, timeline } from './components.js?v=7.0.1';
+import { state } from '../core/state.js?v=7.0.2';
+import { esc } from '../utils/formatters.js?v=7.0.2';
+import { btn, empty, filterbar, heading, pager, panel, table, timeline } from './components.js?v=7.0.2';
 
 export function report() {
     let s = state.summary;

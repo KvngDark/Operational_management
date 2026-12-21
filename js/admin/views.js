@@ -1,11 +1,11 @@
-import { brandingView } from '../branding/views.js?v=7.0.1';
+import { brandingView } from '../branding/views.js?v=7.0.2';
 /** Painel da empresa, perfis individuais e acompanhamento de atendimentos. */
-import { accountRoles, canEditAccount } from './accounts.js?v=7.0.1';
-import { statusCharts, activityChart } from './charts.js?v=7.0.1';
-import { state } from '../core/state.js?v=7.0.1';
-import { SIZE } from '../config.js?v=7.0.1';
-import { date, esc, eventLabel, statuses, roleLabel } from '../utils/formatters.js?v=7.0.1';
-import { btn, empty, heading, panel, pill } from '../views/components.js?v=7.0.1';
+import { accountRoles, canEditAccount } from './accounts.js?v=7.0.2';
+import { statusCharts, activityChart } from './charts.js?v=7.0.2';
+import { state } from '../core/state.js?v=7.0.2';
+import { SIZE } from '../config.js?v=7.0.2';
+import { date, esc, eventLabel, statuses, roleLabel } from '../utils/formatters.js?v=7.0.2';
+import { btn, empty, heading, panel, pill } from '../views/components.js?v=7.0.2';
 
 const table = (headers, rows) => rows.length ? `<div class="tablewrap"><table><thead><tr>${headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>` : empty();
 const td = value => `<td>${esc(value)}</td>`;
@@ -35,8 +35,8 @@ export function peopleView(superadmin = false) {
 }
 function appointments() {
     const a = state.admin;
-    const rows = a.records.map(r => `<tr>${td(r.client_name)}${td([r.city,r.state].filter(Boolean).join(' / '))}${td(r.supervisor_name)}${td(r.author_name)}<td>${pill(r.status)}</td>${td(date(r.created_at))}<td>${btn('Abrir', 'admin-record:' + r.id)}</td></tr>`);
-    return panel('Atendimentos', `<div class="admin-filters"><label class="field">Status<select id="admin-status"><option value="">Todos</option>${Object.entries(statuses).map(([v,l]) => `<option value="${v}" ${a.status===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>${btn('Limpar filtro','admin-status:todos')}</div>${table(['Cliente','Cidade','Supervisor','Criado por','Status','Criado em',''], rows)}${pagination()}`);
+    const rows = a.records.map(r => `<tr>${td(r.client_name)}${td([r.city,r.district].filter(Boolean).join(' / '))}${td(r.supervisor_name)}${td(r.author_name)}<td>${pill(r.status)}</td>${td(date(r.created_at))}<td>${btn('Abrir', 'admin-record:' + r.id)}</td></tr>`);
+    return panel('Atendimentos', `<div class="admin-filters"><label class="field">Status<select id="admin-status"><option value="">Todos</option>${Object.entries(statuses).map(([v,l]) => `<option value="${v}" ${a.status===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>${btn('Limpar filtro','admin-status:todos')}</div>${table(['Cliente','Cidade / Bairro','Supervisor','Criado por','Status','Criado em',''], rows)}${pagination()}`);
 }
 export function adminDashboard() {
     const s = state.admin.summary;
@@ -48,6 +48,6 @@ export function adminRecord() {
     const r = state.admin.detail;
     if (!r) return empty();
     const history = r.history.map(e => `<div class="admin-event"><div><strong>${esc(eventLabel(e.event_type, e.is_visit_report))}</strong> <span class="muted">${esc(date(e.created_at))}</span></div><small>${esc(e.actor_name)} · ${esc(roleLabel(e.actor_role))}</small><p>${esc(e.body)}</p>${e.old_status && e.new_status ? `<div>${pill(e.old_status)} → ${pill(e.new_status)}</div>` : ''}</div>`).join('');
-    return heading('Detalhes do atendimento', 'Consulta administrativa · sem alteração do registro original.',btn('Voltar','admin-back') + (r.client_id ? btn('Ficha do cliente','admin-client:' + r.client_id) : '')) + panel(r.client_name, `<div class="panelbody"><div class="admin-meta">${pill(r.status)}<span>${esc([r.city,r.state].filter(Boolean).join(' / '))}</span><span>Supervisor: ${esc(r.supervisor_name)}</span><span>Autor: ${esc(r.author_name)}</span><span>Criado: ${esc(date(r.created_at))}</span>${r.closed_at?`<span>Concluído: ${esc(date(r.closed_at))}</span>`:''}</div><h3>Descrição</h3><p class="admin-description">${esc(r.description)}</p></div>`) + panel('Histórico', `<div class="panelbody">${history || empty()}</div>${pagination(true)}`);
+    return heading('Detalhes do atendimento', 'Consulta administrativa · sem alteração do registro original.',btn('Voltar','admin-back') + (r.client_id ? btn('Ficha do cliente','admin-client:' + r.client_id) : '')) + panel(r.client_name, `<div class="panelbody"><div class="admin-meta">${pill(r.status)}<span>${esc([r.city,r.district].filter(Boolean).join(' / '))}</span><span>Supervisor: ${esc(r.supervisor_name)}</span><span>Autor: ${esc(r.author_name)}</span><span>Criado: ${esc(date(r.created_at))}</span>${r.closed_at?`<span>Concluído: ${esc(date(r.closed_at))}</span>`:''}</div><h3>Descrição</h3><p class="admin-description">${esc(r.description)}</p></div>`) + panel('Histórico', `<div class="panelbody">${history || empty()}</div>${pagination(true)}`);
 }
 export function adminSettings() { return brandingView(); }

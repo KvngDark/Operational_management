@@ -23,12 +23,9 @@ export function createThemeController({media,storage,key='go.theme',onChange=()=
 let controller=createThemeController();
 export function initTheme(onChange) {
     controller.dispose();
-    let storage, media;
-    try { storage=globalThis.localStorage; } catch { /* navegador sem armazenamento */ }
+    let media;
     try { media=globalThis.matchMedia?.('(prefers-color-scheme: dark)'); } catch { /* fallback claro */ }
-    // GitHub Pages pode hospedar instalações distintas na mesma origem.
-    const path=(globalThis.location?.pathname || '/').replace(/\/index\.html$/,'/').replace(/\/?$/,'/');
-    controller=createThemeController({media,storage,key:'go.theme:'+path,onChange});
+    controller=createThemeController({media,onChange});
     onChange?.(controller.resolved(),controller.mode());
 }
 export const themeMode=()=>controller.mode();

@@ -1,17 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { state } from '../js/core/state.js?v=7.0.1';
-import { allowedPage,isAdmin,isSuperAdmin,isOps } from '../js/core/permissions.js?v=7.0.1';
-import { go,loadView } from '../js/core/navigation.js?v=7.0.1';
-import { clearSession,acceptSession } from '../js/services/auth.js?v=7.0.1';
-import { loadProfiles } from '../js/services/data.js?v=7.0.1';
-import { loadAdminView } from '../js/admin/service.js?v=7.0.1';
-import { registerActions } from '../js/core/actions.js?v=7.0.1';
+import { state } from '../js/core/state.js?v=7.0.2';
+import { allowedPage,isAdmin,isSuperAdmin,isOps } from '../js/core/permissions.js?v=7.0.2';
+import { go,loadView } from '../js/core/navigation.js?v=7.0.2';
+import { clearSession,acceptSession } from '../js/services/auth.js?v=7.0.2';
+import { loadProfiles } from '../js/services/data.js?v=7.0.2';
+import { loadAdminView } from '../js/admin/service.js?v=7.0.2';
+import { registerActions } from '../js/core/actions.js?v=7.0.2';
 const root={innerHTML:'',listeners:{},addEventListener(name,fn){this.listeners[name]=fn;}};
 globalThis.document={querySelector:()=>root,querySelectorAll:()=>[],createElement:()=>({remove(){}}),body:{append(){}}};
 const people=[{id:'a',name:'Admin',role:'administrador',active:true},{id:'s',name:'Técnico <teste>',role:'supervisor',active:true},{id:'o',name:'Operacional',role:'operacional',active:true},{id:'super',name:'Proprietário',role:'superadministrador',active:true}];
-const row={id:'r',status:'pendente',created_at:'2026-12-01T09:00:00Z',client_name:'Cliente fictício',city:'Itaguaí',state:'RJ',supervisor_name:'Técnico',author_name:'Operacional'};
-const customer={id:'c1',name:'Cliente <teste>',phone:'(00) 00000-0000',city:'Itaguaí',state:'RJ',created_at:row.created_at,creator_name:'Operacional',creator_role:'operacional'};
+const row={id:'r',status:'pendente',created_at:'2026-12-01T09:00:00Z',client_name:'Cliente fictício',city:'Itaguaí',district:'Centro',supervisor_name:'Técnico',author_name:'Operacional'};
+const customer={id:'c1',name:'Cliente <teste>',phone:'(00) 00000-0000',city:'Itaguaí',district:'Centro',created_at:row.created_at,creator_name:'Operacional',creator_role:'operacional'};
 let addressDenied=false;
 const calls=[];
 globalThis.fetch=async(url,opts)=>{
@@ -36,7 +36,7 @@ async function signIn(id){clearSession();acceptSession({user:{id},access_token:'
 
 test('Administrador: indicadores reais via RPC e navegação separada',async()=>{
   await signIn('a'); assert.ok(isAdmin());assert.equal(isOps(),false);assert.equal(allowedPage('clientes'),false);assert.equal(allowedPage('administradores'),false);
-  await go('dashboard');assert.match(root.innerHTML,/Visão geral da empresa/);assert.match(root.innerHTML,/42%/);assert.match(root.innerHTML,/admin-donut/);assert.match(root.innerHTML,/Novo usuário/);assert.match(root.innerHTML,/Cliente fictício/);assert.deepEqual(calls.map(c=>c.path).sort(),['go62_appointments','go62_dashboard']);
+  await go('dashboard');assert.match(root.innerHTML,/Visão geral da empresa/);assert.match(root.innerHTML,/42%/);assert.match(root.innerHTML,/admin-donut/);assert.match(root.innerHTML,/Novo usuário/);assert.match(root.innerHTML,/Cliente fictício/);assert.match(root.innerHTML,/Itaguaí \/ Centro/);assert.deepEqual(calls.map(c=>c.path).sort(),['go62_appointments','go62_dashboard']);
 });
 test('Perfil do funcionário: escopo, filtro e contadores individuais',async()=>{
   await go('usuarios');assert.match(root.innerHTML,/Ver painel/);assert.match(root.innerHTML,/Técnico &lt;teste&gt;/);
@@ -80,7 +80,7 @@ test('Atalhos de cadastro abrem o formulário correto nos dois painéis',async()
  test('Admin: clientes paginados, origem do cadastro, contatos, gráficos e histórico',async()=>{
   await signIn('a'); registerActions(root); await go('admin-clientes');
   assert.equal(state.admin.clients.length,25); assert.equal(state.admin.more,true);
-  assert.match(root.innerHTML,/Cadastrado por/); assert.match(root.innerHTML,/Cliente &lt;teste&gt;/);
+  assert.match(root.innerHTML,/Cadastrado por/); assert.match(root.innerHTML,/Cidade \/ Bairro/); assert.match(root.innerHTML,/Itaguaí \/ Centro/); assert.match(root.innerHTML,/Cliente &lt;teste&gt;/);
   assert.doesNotMatch(root.innerHTML,/cliente@example.com/);
   await clickAction('admin-page:next'); assert.equal(state.admin.clients.length,1);
   await clickAction('admin-client:c1'); assert.match(root.innerHTML,/Telefone/);

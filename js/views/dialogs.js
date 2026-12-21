@@ -1,8 +1,8 @@
 /** Formulários modais. */
-import { me } from '../core/permissions.js?v=7.0.1';
-import { state } from '../core/state.js?v=7.0.1';
-import { esc, kinds } from '../utils/formatters.js?v=7.0.1';
-import { btn, field, options } from './components.js?v=7.0.1';
+import { me } from '../core/permissions.js?v=7.0.2';
+import { state } from '../core/state.js?v=7.0.2';
+import { esc, kinds } from '../utils/formatters.js?v=7.0.2';
+import { btn, field, options } from './components.js?v=7.0.2';
 
 export function dialogHtml() {
     if (!state.modal)
@@ -11,7 +11,7 @@ export function dialogHtml() {
     if (state.modal.kind === 'client') {
         let c = { ...state.clientMap.get(state.modal.id), ...state.modal.privateFields };
         title = state.modal.id ? 'Editar cliente' : 'Cadastrar cliente';
-        inner = `<div class="formgrid">${[['name', 'Nome completo', true], ['phone', 'Telefone', true], ['email', 'E-mail', false], ['cep', 'CEP', true], ['street', 'Rua ou avenida', true], ['number', 'Número', true], ['complement', 'Complemento', false], ['district', 'Bairro', true], ['city', 'Cidade', true], ['state', 'UF', true]].map(([k, l, req]) => field(l + (req ? ' *' : ''), `<input name="${k}" ${req ? 'required' : ''} type="${k === 'email' ? 'email' : 'text'}" value="${esc(c[k] || '')}">`, k === 'name' || k === 'street')).join('')}<p class="muted wide">O supervisor será escolhido ao registrar cada atendimento.</p></div>`;
+        inner = `<div class="formgrid">${[['name', 'Nome completo', true], ['phone', 'Telefone', true], ['email', 'E-mail', false], ['cep', 'CEP', true], ['street', 'Rua ou avenida', true], ['number', 'Número', true], ['complement', 'Complemento', false], ['city', 'Cidade', true], ['district', 'Bairro', true]].map(([k, l, req]) => field(l + (req ? ' *' : ''), `<input name="${k}" ${req ? 'required' : ''} type="${k === 'email' ? 'email' : 'text'}" value="${esc(c[k] || '')}">`, k === 'name' || k === 'street')).join('')}<p class="muted wide">O supervisor será escolhido ao registrar cada atendimento.</p></div>`;
     }
     else if (state.modal.kind === 'return-pending') {
         title = 'Retornar para pendente';

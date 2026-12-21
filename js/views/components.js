@@ -1,9 +1,9 @@
 /** Componentes reutilizáveis de interface. */
-import { SIZE } from '../config.js?v=7.0.1';
-import { clientName, isOps, name } from '../core/permissions.js?v=7.0.1';
-import { state } from '../core/state.js?v=7.0.1';
-import { date, esc, kinds, eventLabel, statuses } from '../utils/formatters.js?v=7.0.1';
-import { icon } from './icons.js?v=7.0.1';
+import { SIZE } from '../config.js?v=7.0.2';
+import { clientName, isOps, name } from '../core/permissions.js?v=7.0.2';
+import { state } from '../core/state.js?v=7.0.2';
+import { date, esc, kinds, eventLabel, statuses } from '../utils/formatters.js?v=7.0.2';
+import { icon } from './icons.js?v=7.0.2';
 
 export const pill = s => `<span class="pill ${esc(s)}">${esc(statuses[s])}</span>`;
 
@@ -17,11 +17,11 @@ export const heading = (title, sub, actions = '') => `<div class="heading"><div>
 
 export function cityLabel(id) {
     let c = state.clientMap.get(id);
-    return [c?.city, c?.state].filter(Boolean).join(' / ') || '—';
+    return [c?.city, c?.district].filter(Boolean).join(' / ') || '—';
 }
 
 export function table(rs, compact = false) {
-    return rs.length ? `<div class="tablewrap"><table><thead><tr><th>Cliente</th>${compact ? '' : '<th>Tipo</th>'}<th>Cidade / UF</th><th>Supervisor</th><th>Status</th><th>Data</th><th>Ação</th></tr></thead><tbody>${rs.map(r => `<tr><td class="person">${esc(clientName(r.client))}</td>${compact ? '' : `<td>${kinds[r.kind]}</td>`}<td>${esc(cityLabel(r.client))}</td><td>${esc(name(r.supervisor))}</td><td>${pill(r.status)}</td><td class="muted">${date(r.created)}</td><td>${btn('Abrir ↗', 'record:' + r.id)}</td></tr>`).join('')}</tbody></table></div>` : empty();
+    return rs.length ? `<div class="tablewrap"><table><thead><tr><th>Cliente</th>${compact ? '' : '<th>Tipo</th>'}<th>Cidade / Bairro</th><th>Supervisor</th><th>Status</th><th>Data</th><th>Ação</th></tr></thead><tbody>${rs.map(r => `<tr><td class="person">${esc(clientName(r.client))}</td>${compact ? '' : `<td>${kinds[r.kind]}</td>`}<td>${esc(cityLabel(r.client))}</td><td>${esc(name(r.supervisor))}</td><td>${pill(r.status)}</td><td class="muted">${date(r.created)}</td><td>${btn('Abrir ↗', 'record:' + r.id)}</td></tr>`).join('')}</tbody></table></div>` : empty();
 }
 
 export function pager(key, items, has) {
@@ -46,14 +46,14 @@ export function options(list, v) {
 }
 
 export function control(id, l, val, opts) {
-    return field(l, opts ? `<select id="${id}">${options(opts, val)}</select>` : `<input id="${id}" value="${esc(val)}" ${id === 'from' || id === 'to' ? 'type="date"' : id === 'city' ? 'placeholder="Ex.: Itaguaí" maxlength="120"' : id === 'cityUF' ? 'placeholder="RJ" maxlength="2"' : 'placeholder="Nome ou telefone"'}>`);
+    return field(l, opts ? `<select id="${id}">${options(opts, val)}</select>` : `<input id="${id}" value="${esc(val)}" ${id === 'from' || id === 'to' ? 'type="date"' : id === 'city' ? 'placeholder="Ex.: Itaguaí" maxlength="120"' : id === 'district' ? 'placeholder="Nome do bairro" maxlength="120"' : 'placeholder="Nome ou telefone"'}>`);
 }
 
 export function filterbar(report = false) {
-    return `<div class="filters">${report ? '' : control('query', 'Pesquisar', state.query) + control('city', state.cityExact ? 'Cidade do cliente (exata)' : 'Cidade do cliente', state.city) + control('cityUF', 'UF (opcional)', state.cityUF) + btn('Buscar', 'search')}${isOps() ? control('supervisor', 'Supervisor', state.supervisor, [['', 'Todos'], ...state.data.people.filter(p => p.role === 'supervisor').map(p => [p.id, p.name])]) : ''}${control('status', 'Status', state.status, [['', 'Todos'], ...(!report ? [['aberto', 'Em aberto (pendentes e em andamento)']] : []), ...Object.entries(statuses)])}${report ? control('type', 'Tipo', state.type, [['', 'Todos'], ...Object.entries(kinds)]) + control('actor', 'Usuário', state.actor, [['', 'Todos'], ...state.data.people.map(p => [p.id, p.name])]) : ''}${control('from', 'De', state.from)}${control('to', 'Até', state.to)}${btn('Limpar', 'clear')}</div>`;
+    return `<div class="filters">${report ? '' : control('query', 'Pesquisar', state.query) + control('city', state.cityExact ? 'Cidade do cliente (exata)' : 'Cidade do cliente', state.city) + control('district', 'Bairro (opcional)', state.district) + btn('Buscar', 'search')}${isOps() ? control('supervisor', 'Supervisor', state.supervisor, [['', 'Todos'], ...state.data.people.filter(p => p.role === 'supervisor').map(p => [p.id, p.name])]) : ''}${control('status', 'Status', state.status, [['', 'Todos'], ...(!report ? [['aberto', 'Em aberto (pendentes e em andamento)']] : []), ...Object.entries(statuses)])}${report ? control('type', 'Tipo', state.type, [['', 'Todos'], ...Object.entries(kinds)]) + control('actor', 'Usuário', state.actor, [['', 'Todos'], ...state.data.people.map(p => [p.id, p.name])]) : ''}${control('from', 'De', state.from)}${control('to', 'Até', state.to)}${btn('Limpar', 'clear')}</div>`;
 }
 
 export function addressPanel(c) {
     let a = state.privateAddress?.id === c.id ? state.privateAddress : null;
-    return `<div class="panelbody private-address">${a ? `<div class="formgrid" style="margin:4px 0 12px">${[['E-mail', a.email], ['CEP', a.cep], ['Rua / número', [a.street, a.number].filter(Boolean).join(', ')], ['Complemento', a.complement], ['Bairro', a.district], ['Cidade / UF', [c.city, c.state].filter(Boolean).join(' / ')]].map(([k, v]) => `<div><div class="muted">${k}</div><strong>${esc(v || 'Não informado')}</strong></div>`).join('')}</div><p class="muted">Conexão HTTPS · consulta autorizada e registrada.</p>` : `<p class="muted" role="status">${esc(state.addressError || 'Endereço indisponível. Atualize a ficha para tentar novamente.')}</p>`}</div>`;
+    return `<div class="panelbody private-address">${a ? `<div class="formgrid" style="margin:4px 0 12px">${[['E-mail', a.email], ['CEP', a.cep], ['Rua / número', [a.street, a.number].filter(Boolean).join(', ')], ['Complemento', a.complement], ['Bairro', a.district], ['Cidade', c.city]].map(([k, v]) => `<div><div class="muted">${k}</div><strong>${esc(v || 'Não informado')}</strong></div>`).join('')}</div><p class="muted">Conexão HTTPS · consulta autorizada e registrada.</p>` : `<p class="muted" role="status">${esc(state.addressError || 'Endereço indisponível. Atualize a ficha para tentar novamente.')}</p>`}</div>`;
 }

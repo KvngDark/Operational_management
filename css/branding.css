@@ -55,8 +55,9 @@
 @media (prefers-color-scheme:dark) { :root:not([data-theme]) { color-scheme:dark; --bg:#101827; --ink:#f1f5f9; } }
 .sidebar { overflow-y:auto; }
 .sidebar > * { flex-shrink:0; }
-.personal-theme { display:grid; gap:5px; margin:14px 0 12px; padding:10px 12px; border:1px solid var(--brand-menu-active); border-radius:10px; color:var(--brand-on-menu); }
-.personal-theme label { font-size:12px; font-weight:650; }
-.personal-theme select { width:100%; min-height:36px; background:var(--white); color:var(--ink); border:1px solid var(--border); border-radius:7px; padding:5px; font-size:12px; }
-.personal-theme select:focus-visible { outline:2px solid var(--brand-on-menu); outline-offset:2px; }
-.personal-theme small { font-size:11px; }
+.personal-theme { display:flex; justify-content:flex-start; margin:14px 0 12px; padding:0 4px; }
+.personal-theme button { display:grid; place-items:center; width:44px; height:44px; border:1px solid var(--brand-menu-active); border-radius:10px; background:transparent; color:var(--brand-on-menu); cursor:pointer; }
+.personal-theme button:hover { background:var(--brand-menu-active); }
+.personal-theme button:focus-visible { outline:2px solid var(--brand-on-menu); outline-offset:2px; }
+.personal-theme svg { width:23px; height:23px; }
+

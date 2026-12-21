@@ -1,8 +1,8 @@
-import { esc } from '../utils/formatters.js?v=7.0.1';
-import { heading,panel } from '../views/components.js?v=7.0.1';
-import { branding, brandingError, prepareLogo, logoSrc } from './service.js?v=7.0.1';
-import { defaults, normalize, palette } from './model.js?v=7.0.1';
-import { currentTheme } from './theme.js?v=7.0.1';
+import { esc } from '../utils/formatters.js?v=7.0.2';
+import { heading,panel } from '../views/components.js?v=7.0.2';
+import { branding, brandingError, prepareLogo, logoSrc } from './service.js?v=7.0.2';
+import { defaults, normalize, palette } from './model.js?v=7.0.2';
+import { currentTheme } from './theme.js?v=7.0.2';
 export function brandingView() {
     const b=branding;
     const text=(key,label,max)=>`<label class="field">${label}<input name="${key}" maxlength="${max}" required value="${esc(b[key])}"></label>`;

@@ -1,7 +1,7 @@
 /** Transporte HTTP e chamadas RPC autenticadas. */
-import { PUBLIC_KEY, REQUEST_TIMEOUT_MS, SIZE, URL_DB } from '../config.js?v=7.0.1';
-import { state } from '../core/state.js?v=7.0.1';
-import { ensureToken } from './auth.js?v=7.0.1';
+import { PUBLIC_KEY, REQUEST_TIMEOUT_MS, SIZE, URL_DB } from '../config.js?v=7.0.2';
+import { state } from '../core/state.js?v=7.0.2';
+import { ensureToken } from './auth.js?v=7.0.2';
 
 export async function request(path, { method = 'GET', body, headers = {}, auth = true } = {}) {
     const h = { apikey: PUBLIC_KEY, 'Content-Type': 'application/json', ...headers };
@@ -14,7 +14,7 @@ export async function request(path, { method = 'GET', body, headers = {}, auth =
         text = await res.text();
     }
     catch (e) {
-        throw Error(method === 'GET' ? 'Consulta indisponível. Verifique internet e tente atualizar.' : 'Resposta não confirmada. Atualize e confira antes de repetir a ação.');
+        throw Object.assign(Error(method === 'GET' ? 'Consulta indisponível. Verifique internet e tente atualizar.' : 'Resposta não confirmada. Atualize e confira antes de repetir a ação.'), { code: controller.signal.aborted ? 'timeout' : 'network' });
     }
     finally {
         clearTimeout(timer);
@@ -27,7 +27,7 @@ export async function request(path, { method = 'GET', body, headers = {}, auth =
         out = text;
     }
     if (!res.ok)
-        throw Error(out?.message || out?.msg || out?.error_description || out?.error || ('HTTP ' + res.status));
+        throw Object.assign(Error(out?.message || out?.msg || out?.error_description || out?.error || ('HTTP ' + res.status)), { status: res.status, code: out?.code || out?.error_code });
     return { out, res };
 }
 

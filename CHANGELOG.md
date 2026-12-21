@@ -1,3 +1,11 @@
+# 7.0.2 — Cidade e bairro, tema e diagnóstico de login
+
+- Cadastro, fichas, listagens e filtros exibem cidade/bairro; UF permanece somente no banco, sem apagar dados antigos.
+- Tema inicial conforme o dispositivo, botão único sol/lua, sem persistência da escolha manual.
+- Mensagens de acesso por etapa da autenticação/inicialização; não altera permissões dos perfis.
+- Migração privada e diagnóstico de acesso somente leitura.
+- 46 testes automatizados aprovados com API/DOM simulados. Não houve validação do SQL no Supabase real nem teste visual em navegador (Chromium indisponível no ambiente).
+
 # 7.0.1 — Tema individual
 
 - Tema automático acompanha a preferência do dispositivo; seleção Claro/Escuro/Automático no menu lateral de todos os perfis.

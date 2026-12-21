@@ -1,14 +1,14 @@
 /** Navegação, carregamento de telas e atualização paginada. */
-import { SIZE } from '../config.js?v=7.0.1';
-import { allowedPage, isOps, isManagement } from './permissions.js?v=7.0.1';
-import { state } from './state.js?v=7.0.1';
-import { hidePrivate, readPrivate, setPrivate } from '../services/addresses.js?v=7.0.1';
-import { getRows, pageRows } from '../services/api.js?v=7.0.1';
-import { ensureToken } from '../services/auth.js?v=7.0.1';
-import { getSummary, loadProfiles, loadVisitReports, mapEvent, mapRecord, paged, readClient, readRecord, setClients } from '../services/data.js?v=7.0.1';
-import { addSearch, clientSelect, eventParams, eventSelect, recordParams } from '../services/queries.js?v=7.0.1';
-import { loadAdminView, resetAdmin } from '../admin/service.js?v=7.0.1';
-import { render } from '../views/layout.js?v=7.0.1';
+import { SIZE } from '../config.js?v=7.0.2';
+import { allowedPage, isOps, isManagement } from './permissions.js?v=7.0.2';
+import { state } from './state.js?v=7.0.2';
+import { hidePrivate, readPrivate, setPrivate } from '../services/addresses.js?v=7.0.2';
+import { getRows, pageRows } from '../services/api.js?v=7.0.2';
+import { ensureToken } from '../services/auth.js?v=7.0.2';
+import { getSummary, loadProfiles, loadVisitReports, mapEvent, mapRecord, paged, readClient, readRecord, setClients } from '../services/data.js?v=7.0.2';
+import { addSearch, clientSelect, eventParams, eventSelect, recordParams } from '../services/queries.js?v=7.0.2';
+import { loadAdminView, resetAdmin } from '../admin/service.js?v=7.0.2';
+import { render } from '../views/layout.js?v=7.0.2';
 
 export function markTiming(t, n) {
     state.bench = 'Última consulta da tela: ' + Math.round(performance.now() - t) + ' ms · ' + (state.calls - n) + ' requisição(ões) HTTP · páginas de até ' + SIZE + ' itens.';
@@ -92,13 +92,13 @@ export async function go(p, d = '', preset = '', restore = null) {
     if (isManagement()) { resetAdmin(); state.adminReturn = null; }
     state.page = p;
     state.detail = d;
-    state.query = state.supervisor = state.from = state.to = state.type = state.actor = state.city = state.cityUF = '';
+    state.query = state.supervisor = state.from = state.to = state.type = state.actor = state.city = state.district = '';
     state.status = preset;
     state.cityExact = false;
     state.recordReturn = null;
     state.offsets = { clients: 0, records: 0, events: 0 };
     if (restore) {
-        ({ query: state.query, supervisor: state.supervisor, from: state.from, to: state.to, status: state.status, city: state.city, cityUF: state.cityUF, cityExact: state.cityExact } = restore);
+        ({ query: state.query, supervisor: state.supervisor, from: state.from, to: state.to, status: state.status, city: state.city, district: state.district, cityExact: state.cityExact } = restore);
         state.offsets.records = restore.offset || 0;
     }
     state.menu = false;

@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { state } from '../js/core/state.js?v=7.0.1';
-import { isOps, allowedPage, canExecuteRecord, canChangeRecordStatus, canReturnPending } from '../js/core/permissions.js?v=7.0.1';
-import { esc } from '../js/utils/formatters.js?v=7.0.1';
-import { recordParams, eventParams, dayStart, dayEnd, searchValue } from '../js/services/queries.js?v=7.0.1';
-import { acceptSession, clearSession } from '../js/services/auth.js?v=7.0.1';
-import { loadProfiles, paged, saveEvent, returnPending } from '../js/services/data.js?v=7.0.1';
-import { go } from '../js/core/navigation.js?v=7.0.1';
-import { renderLogin } from '../js/views/layout.js?v=7.0.1';
-import { registerActions } from '../js/core/actions.js?v=7.0.1';
+import { state } from '../js/core/state.js?v=7.0.2';
+import { isOps, allowedPage, canExecuteRecord, canChangeRecordStatus, canReturnPending } from '../js/core/permissions.js?v=7.0.2';
+import { esc } from '../js/utils/formatters.js?v=7.0.2';
+import { recordParams, eventParams, dayStart, dayEnd, searchValue } from '../js/services/queries.js?v=7.0.2';
+import { acceptSession, clearSession } from '../js/services/auth.js?v=7.0.2';
+import { loadProfiles, paged, saveEvent, returnPending } from '../js/services/data.js?v=7.0.2';
+import { go } from '../js/core/navigation.js?v=7.0.2';
+import { renderLogin } from '../js/views/layout.js?v=7.0.2';
+import { registerActions } from '../js/core/actions.js?v=7.0.2';
 
 const root = { innerHTML: '', listeners: {}, addEventListener(name, fn) { this.listeners[name] = fn; } };
 globalThis.document = {
@@ -21,7 +21,7 @@ const profiles = [
   { id: 'op', name: 'Operacional fictício', role: 'operacional', active: true },
   { id: 'sup', name: 'Supervisor fictício', role: 'supervisor', active: true }
 ];
-const client = { id: 'c1', name: '[TESTE GO] Cliente fictício', phone: '0000', city: 'Itaguaí', state: 'RJ', assignments: [] };
+const client = { id: 'c1', name: '[TESTE GO] Cliente fictício', phone: '0000', city: 'Itaguaí', district: 'Centro', assignments: [] };
 const record = { id: 'r1', client_id: 'c1', supervisor_id: 'sup', created_by: 'op', kind: 'atendimento', status: 'pendente', created_at: '2026-01-01T12:00:00Z', description: 'Descrição fictícia', client };
 const summary = { a_total: 1, a_pending: 1, a_progress: 0, a_done: 0, o_total: 0, o_pending: 0, clients: 1, closed: 0, total: 1 };
 const calls = [];
@@ -83,17 +83,18 @@ test('Escape HTML, pesquisa e datas', () => {
 });
 
 test('Filtros combinados chegam à consulta antes da paginação', () => {
-  Object.assign(state, { city: 'Itaguaí', cityUF: 'rj', cityExact: false, status: 'aberto', supervisor: 'sup', query: '', from: '', to: '', type: '', actor: '' });
+  Object.assign(state, { city: 'Itaguaí', district: 'Centro', cityExact: false, status: 'aberto', supervisor: 'sup', query: '', from: '', to: '', type: '', actor: '' });
   const p = recordParams({ kind: 'atendimento' });
   assert.equal(p['client.city'], 'ilike.*Itaguaí*');
-  assert.equal(p['client.state'], 'eq.RJ');
+  assert.equal(p['client.district'], 'ilike.*Centro*');
   assert.equal(p.status, 'in.(pendente,em_andamento)');
   assert.equal(p.supervisor_id, 'eq.sup');
   state.cityExact = true;
   assert.equal(recordParams()['client.city'], 'ilike.Itaguaí');
-  state.cityUF = 'RJX';
-  assert.throws(() => recordParams(), /UF/);
-  Object.assign(state, { city: '', cityUF: '', cityExact: false, status: '', supervisor: '' });
+  state.district = '  Parque* Verde  ';
+  assert.equal(recordParams()['client.district'], 'ilike.*Parque Verde*');
+  assert.equal(recordParams()['client.state'], undefined);
+  Object.assign(state, { city: '', district: '', cityExact: false, status: '', supervisor: '' });
 });
 
 test('Paginação mantém 25 itens e indica página seguinte', () => {
@@ -112,8 +113,10 @@ test('Operacional: painel, lista, filtro, histórico somente leitura e ficha', a
   assert.match(root.innerHTML, /Visão geral da operação/);
   assert.match(root.innerHTML, /id="personal-theme"/);
   assert.match(root.innerHTML, /go:clientes/);
-  await go('atendimento', '', '', { query:'', supervisor:'', from:'', to:'', status:'aberto', city:'Itaguaí', cityUF:'RJ', cityExact:true, offset:0 });
+  await go('atendimento', '', '', { query:'', supervisor:'', from:'', to:'', status:'aberto', city:'Itaguaí', district:'Centro', cityExact:true, offset:0 });
   assert.match(root.innerHTML, /Cliente fictício/);
+  assert.match(root.innerHTML, /Itaguaí \/ Centro/);
+  assert.doesNotMatch(root.innerHTML, /Cidade \/ UF/);
   assert.ok(calls.some(c => c.query.get('client.city') === 'ilike.Itaguaí' && c.query.get('limit') === '26'));
   await go('atendimento', 'r1');
   assert.match(root.innerHTML, /Descrição fictícia/);
@@ -306,4 +309,30 @@ test('Supervisor pode concluir sem relato e a baixa permanece auditada; ocorrên
     state.data.records[0].kind='ocorrencia'; state.data.records[0].status='em_andamento';
     await assert.rejects(saveEvent('r1','baixa',''),/texto obrigatório/);
   } finally {globalThis.FormData=oldFormData;clearSession();record.status='pendente';}
+});
+
+test('Cadastro e edição: cidade/bairro obrigatórios, UF interna somente no cadastro novo', async () => {
+  await signIn('op'); await go('clientes'); registerActions(root);
+  const originalFormData=globalThis.FormData;
+  globalThis.FormData=class {constructor(target){return Object.entries(target.fields);}};
+  const settled=async()=>{while(state.busy) await new Promise(resolve=>setImmediate(resolve));};
+  const click=action=>root.listeners.click({target:{closest:()=>({dataset:{action},disabled:false})}});
+  const submit=fields=>root.listeners.submit({preventDefault(){},target:{getAttribute:()=> 'dialog-form',fields}});
+  const fields={name:'Cliente fictício',phone:'0000',email:'',cep:'00000-000',street:'Rua fictícia',number:'1',complement:'',city:'Itaguaí',district:'Centro'};
+  try {
+    click('new:client'); await settled();
+    assert.match(root.innerHTML,/Cidade \*/);
+    assert.match(root.innerHTML,/Bairro \*/);
+    assert.doesNotMatch(root.innerHTML,/name="state"/);
+    submit({...fields,district:'  '}); await settled();
+    assert.match(root.innerHTML,/Informe a cidade e o bairro/);
+    submit(fields); await settled();
+    let body=JSON.parse(calls.findLast(c=>c.path.endsWith('/clients')&&c.method==='POST').body);
+    assert.equal(body.city,'Itaguaí');assert.equal(body.district,'Centro');assert.equal(body.state,'RJ');
+    click('edit:c1'); await settled();
+    assert.doesNotMatch(root.innerHTML,/name="state"/);
+    submit(fields);await settled();
+    body=JSON.parse(calls.findLast(c=>c.path.endsWith('/clients')&&c.method==='PATCH').body);
+    assert.equal(body.city,'Itaguaí');assert.equal(body.district,'Centro');assert.equal('state' in body,false);
+  }finally{globalThis.FormData=originalFormData;clearSession();}
 });

@@ -1,19 +1,19 @@
-import { setThemeMode } from '../branding/theme.js?v=7.0.1';
-import { loginAndLoad } from './startup.js?v=7.0.1';
-import { saveBranding, loadBranding } from '../branding/service.js?v=7.0.1';
-import { formBranding, previewBranding, resetBrandForm } from '../branding/views.js?v=7.0.1';
+import { currentTheme, setThemeMode } from '../branding/theme.js?v=7.0.2';
+import { loginAndLoad } from './startup.js?v=7.0.2';
+import { saveBranding, loadBranding } from '../branding/service.js?v=7.0.2';
+import { formBranding, previewBranding, resetBrandForm } from '../branding/views.js?v=7.0.2';
 /** Controladores de eventos da interface e submissão dos formulários. */
-import { createAccount, updateAccount, canEditAccount } from '../admin/accounts.js?v=7.0.1';
-import { SIZE, TEST_PREFIX } from '../config.js?v=7.0.1';
-import { go, loadView, refreshList } from './navigation.js?v=7.0.1';
-import { canChangeRecordStatus, canExecuteRecord, canReturnPending, isOps, isAdmin, isManagement, me } from './permissions.js?v=7.0.1';
-import { state } from './state.js?v=7.0.1';
-import { hidePrivate, readPrivate } from '../services/addresses.js?v=7.0.1';
-import { getRows, request, rpc } from '../services/api.js?v=7.0.1';
-import { clearSession, ensureToken, mfa } from '../services/auth.js?v=7.0.1';
-import { exportCsv, lookupClients, readClient, returnPending, saveEvent } from '../services/data.js?v=7.0.1';
-import { $ } from '../utils/formatters.js?v=7.0.1';
-import { render, renderLogin } from '../views/layout.js?v=7.0.1';
+import { createAccount, updateAccount, canEditAccount } from '../admin/accounts.js?v=7.0.2';
+import { SIZE, TEST_PREFIX } from '../config.js?v=7.0.2';
+import { go, loadView, refreshList } from './navigation.js?v=7.0.2';
+import { canChangeRecordStatus, canExecuteRecord, canReturnPending, isOps, isAdmin, isManagement, me } from './permissions.js?v=7.0.2';
+import { state } from './state.js?v=7.0.2';
+import { hidePrivate, readPrivate } from '../services/addresses.js?v=7.0.2';
+import { getRows, request, rpc } from '../services/api.js?v=7.0.2';
+import { clearSession, ensureToken, mfa } from '../services/auth.js?v=7.0.2';
+import { exportCsv, lookupClients, readClient, returnPending, saveEvent } from '../services/data.js?v=7.0.2';
+import { $ } from '../utils/formatters.js?v=7.0.2';
+import { render, renderLogin } from '../views/layout.js?v=7.0.2';
 
 export async function run(fn) {
     if (state.busy)
@@ -68,6 +68,10 @@ function handleClick(e) {
     let [a, x, y] = b.dataset.action.split(':');
     if (!isOps() && ['new', 'edit', 'lookup', 'archive-client', 'archive-record', 'csv', 'print', 'benchmark'].includes(a))
         return;
+    if (a === 'toggle-theme') {
+        setThemeMode(currentTheme() === 'dark' ? 'light' : 'dark');
+        return;
+    }
     if (a === 'menu') {
         state.menu = !state.menu;
         render();
@@ -143,7 +147,7 @@ function handleClick(e) {
         else if (a === 'record') {
             let r = state.data.records.find(r => r.id === x);
             if (r) {
-                let previous = state.page === r.kind && !state.detail ? { query: state.query, supervisor: state.supervisor, from: state.from, to: state.to, status: state.status, city: state.city, cityUF: state.cityUF, cityExact: state.cityExact, offset: state.offsets.records } : null;
+                let previous = state.page === r.kind && !state.detail ? { query: state.query, supervisor: state.supervisor, from: state.from, to: state.to, status: state.status, city: state.city, district: state.district, cityExact: state.cityExact, offset: state.offsets.records } : null;
                 await go(r.kind, x);
                 state.recordReturn = previous;
             }
@@ -153,7 +157,7 @@ function handleClick(e) {
         else if (a === 'nearby') {
             let c = state.clientMap.get(x);
             if (c?.city)
-                await go(state.page, '', 'aberto', { query: '', supervisor: '', from: '', to: '', status: 'aberto', city: c.city, cityUF: c.state || '', cityExact: true, offset: 0 });
+                await go(state.page, '', 'aberto', { query: '', supervisor: '', from: '', to: '', status: 'aberto', city: c.city, district: '', cityExact: true, offset: 0 });
         }
         else if (a === 'client') {
             if (isOps()) await go('clientes', x);
@@ -270,7 +274,6 @@ function handleChange(e) {
     if (state.busy || !state.user)
         return;
     let k = e.target.id, v = e.target.value;
-    if (k === 'personal-theme') { setThemeMode(v); return; }
     if (k === 'admin-status' && isAdmin()) {
         if (!['','pendente','em_andamento','concluido'].includes(v)) return;
         state.admin.status = v; state.admin.offset = 0;
@@ -292,8 +295,8 @@ function handleChange(e) {
         state.cityExact = false;
         return;
     }
-    if (k === 'cityUF') {
-        state.cityUF = v;
+    if (k === 'district') {
+        state.district = v;
         return;
     }
     if (k === 'status')
@@ -323,12 +326,12 @@ function handleInput(e) {
         state.city = e.target.value;
         state.cityExact = false;
     }
-    if (e.target.id === 'cityUF')
-        state.cityUF = e.target.value;
+    if (e.target.id === 'district')
+        state.district = e.target.value;
 }
 
 function handleKeydown(e) {
-    if (['query', 'city', 'cityUF'].includes(e.target.id) && e.key === 'Enter') {
+    if (['query', 'city', 'district'].includes(e.target.id) && e.key === 'Enter') {
         e.preventDefault();
         if (!state.busy && state.user)
             updateFilters();
@@ -461,12 +464,14 @@ function handleSubmit(e) {
                 throw Error('Sem permissão.');
             if (state.modal.id && !state.clientMap.get(state.modal.id)?.name.startsWith(TEST_PREFIX))
                 throw Error('Edite apenas clientes de teste.');
-            let body = Object.fromEntries(['name', 'phone', 'email', 'cep', 'street', 'number', 'complement', 'district', 'city', 'state'].map(k => [k, String(f[k] || '').trim()]));
+            let body = Object.fromEntries(['name', 'phone', 'email', 'cep', 'street', 'number', 'complement', 'district', 'city'].map(k => [k, String(f[k] || '').trim()]));
             if (!body.name.startsWith(TEST_PREFIX))
                 body.name = TEST_PREFIX + body.name;
             body.email = body.email || null;
             body.complement = body.complement || null;
-            body.state = body.state.toUpperCase();
+            if (!body.city || !body.district) throw Error('Informe a cidade e o bairro.');
+            // Preserve legacy UF on updates; new records need a UF for the existing schema.
+            if (!state.modal.id) body.state = 'RJ';
             await ensureToken();
             let { out } = await request('/rest/v1/clients?select=id' + (state.modal.id ? '&id=eq.' + encodeURIComponent(state.modal.id) : ''), { method: state.modal.id ? 'PATCH' : 'POST', body, headers: { Prefer: 'return=representation' } });
             let cid = out?.[0]?.id || state.modal.id;

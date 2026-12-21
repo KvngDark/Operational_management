@@ -1,12 +1,12 @@
 /** Consultas, transformação de dados, relatórios e operações de registros. */
-import { SIZE, SUMMARY_TTL, TEST_PREFIX } from '../config.js?v=7.0.1';
-import { markTiming } from '../core/navigation.js?v=7.0.1';
-import { canChangeRecordStatus, canExecuteRecord, canReturnPending, name } from '../core/permissions.js?v=7.0.1';
-import { state } from '../core/state.js?v=7.0.1';
-import { getRows, pageRows, rpc } from './api.js?v=7.0.1';
-import { ensureToken } from './auth.js?v=7.0.1';
-import { addSearch, clientSelect, dayEnd, dayStart, eventParams, recordParams } from './queries.js?v=7.0.1';
-import { date, kinds, statuses } from '../utils/formatters.js?v=7.0.1';
+import { SIZE, SUMMARY_TTL, TEST_PREFIX } from '../config.js?v=7.0.2';
+import { markTiming } from '../core/navigation.js?v=7.0.2';
+import { canChangeRecordStatus, canExecuteRecord, canReturnPending, name } from '../core/permissions.js?v=7.0.2';
+import { state } from '../core/state.js?v=7.0.2';
+import { getRows, pageRows, rpc } from './api.js?v=7.0.2';
+import { ensureToken } from './auth.js?v=7.0.2';
+import { addSearch, clientSelect, dayEnd, dayStart, eventParams, recordParams } from './queries.js?v=7.0.2';
+import { date, kinds, statuses } from '../utils/formatters.js?v=7.0.2';
 
 export function mapClient(c) {
     return { ...c, supervisors: (c.assignments || []).map(a => a.supervisor_id), supervisor: c.assignments?.[0]?.supervisor_id };
@@ -142,11 +142,11 @@ async function refreshRecordEvents(id) {
 export async function exportCsv() {
     await ensureToken();
     const p = recordParams();
-    let all = [['Cliente', 'Tipo', 'Supervisor', 'Status', 'Data']], off = 0;
+    let all = [['Cliente', 'Tipo', 'Cidade', 'Bairro', 'Supervisor', 'Status', 'Data']], off = 0;
     for (; ;) {
         let rows = await getRows('records', { ...p, limit: 500, offset: off });
         for (let r of rows)
-            all.push([r.client?.name, kinds[r.kind], name(r.supervisor_id), statuses[r.status], date(r.created_at)]);
+            all.push([r.client?.name, kinds[r.kind], r.client?.city, r.client?.district, name(r.supervisor_id), statuses[r.status], date(r.created_at)]);
         off += rows.length;
         if (rows.length < 500)
             break;

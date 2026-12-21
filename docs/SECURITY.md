@@ -47,3 +47,7 @@ A função go65_branding publica somente os oito campos da marca; a tabela priva
 ## 7.0.1 — Preferência de aparência
 
 A única informação adicionada ao localStorage é a escolha local de tema (`light` ou `dark`), com chave por caminho da instalação. O modo automático remove a chave. Nenhum token, identificação de usuário, dado de cliente ou endereço é persistido. O campo legado `theme` da RPC de marca é ignorado para a aparência. As permissões do banco não foram modificadas.
+
+## 7.0.2 — Localização e acesso
+
+A alteração exige SELECT apenas de district para authenticated, sob a RLS já existente; demais campos privados continuam protegidos pela consulta autorizada. As RPCs administrativas preservam a validação de papel. O tema é inicializado pelo dispositivo e a escolha manual não é armazenada. Falhas de login apresentam códigos de suporte e encerram a sessão em memória; não há fallback que contorne a autorização.

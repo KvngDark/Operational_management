@@ -1,4 +1,4 @@
-# Gestão Operacional 7.0.1
+# Gestão Operacional 7.0.2
 
 Aplicação web responsiva para gestão de clientes, atendimentos e ocorrências. A versão 7.0 prioriza a velocidade de login sobre a base 6.5 com identidade visual. Preserva os quatro perfis padrão, relatos opcionais, gráficos e fichas. Cada instalação tem um site e um projeto Supabase próprios, sem `company_id`.
 
@@ -9,7 +9,7 @@ Aplicação web responsiva para gestão de clientes, atendimentos e ocorrências
 
 - Operacional: cadastro e edição de clientes, criação e distribuição de atendimentos, criação de ocorrências, arquivamento com justificativa e relatórios. Nos atendimentos, consulta o histórico sem publicar observações, alterar status ou dar baixa. Nas ocorrências, conserva as ações anteriores.
 - Supervisor: consulta e executa somente os atendimentos atribuídos à sua conta. Pode iniciar, publicar observações, retornar para pendente com motivo obrigatório de até 2000 caracteres e concluir o atendimento com relato opcional de até 12000 caracteres. Relatos novos podem orientar próximas visitas ao mesmo cliente; a consulta não libera o histórico de outros supervisores. Pode abrir a ficha do cliente e consultar os contatos e seus próprios atendimentos relacionados. Não cadastra nem arquiva clientes ou atendimentos.
-- Pesquisa por cidade e UF, filtros, paginação de 25 itens e atalho para chamados em aberto na mesma cidade.
+- Pesquisa por cidade e bairro, filtros, paginação de 25 itens e atalho para chamados em aberto na mesma cidade.
 - Sessão em memória, encerramento após 15 minutos de inatividade e consulta autorizada de endereços.
 
 ## Estrutura
@@ -68,7 +68,7 @@ O GitHub Pages deve apontar para a branch `main`, pasta `/ (root)`, com HTTPS ob
 
 Versão de homologação. Foram preservadas as restrições de dados fictícios com prefixo `[TESTE GO]`, inclusive nas operações de cadastro e alteração. A atualização não habilita uso de dados reais. Não publique chaves secretas, senhas, exportações do banco, migrações SQL privadas ou dados de clientes.
 
-Os 36 testes locais com API simulada verificam regressões e o novo fluxo de login dos quatro perfis. O SQL 24 ainda precisa ser homologado no Supabase; não há resultado de desempenho real nem certificação de produção. Consulte o roteiro de homologação antes de usar dados reais.
+Os testes locais com API simulada verificam regressões e o fluxo de login dos quatro perfis. O SQL 24 ainda precisa ser homologado no Supabase; não há resultado de desempenho real nem certificação de produção. Consulte o roteiro de homologação antes de usar dados reais.
 
 ## Correção 6.3.1
 
@@ -97,3 +97,9 @@ Instale o SQL privado 24_bootstrap_login.sql e execute 24B_verificar_bootstrap.s
 No menu lateral, todos os quatro perfis podem escolher Automático (dispositivo), Claro ou Escuro. A opção automática acompanha mudanças da preferência do sistema operacional em tempo real. Uma escolha explícita é lembrada somente no navegador e na instalação atual; voltar para Automático remove a preferência manual. Não há chamada à API para trocar o tema nem re-renderização do painel. A preferência também vale para a tela de login. Não é sincronizada entre dispositivos ou contas que compartilham o mesmo navegador. Se o armazenamento estiver bloqueado, a escolha funciona em memória até recarregar a página.
 
 O administrador continua responsável pela identidade visual (cores, nome, logotipo e boas-vindas), não pelo tema. O menu recebe uma tonalidade escura derivada da cor da empresa quando necessário. A RPC antiga do SQL 23 ainda exige `theme`; o cliente envia um valor fixo de compatibilidade e ignora o valor recebido. Nenhuma migração adicional é necessária sobre a versão 7.0. Se a versão 7.0 ainda não estiver instalada, instale 24 e 24B primeiro.
+
+## Atualização 7.0.2 — Localização, aparência e acesso
+
+Antes de publicar, execute 26_cidade_bairro.sql e 26B_verificar_cidade_bairro.sql do pacote privado. A UF existente continua no banco por compatibilidade, sem aparecer na interface. Cadastros novos recebem o valor padrão interno; editar clientes não altera a UF antiga. Bairro passa a integrar somente as consultas de localização autorizadas; os demais campos de endereço permanecem protegidos.
+
+O botão sol/lua troca a aparência sem consultar o banco. Cada abertura da página inicia conforme o dispositivo; a escolha manual dura até recarregar a página. O fluxo de login conserva as duas chamadas normais e exibe códigos de erro por etapa. Em caso de falha, envie o código e o perfil ao suporte, sem enviar senha ou token. Não é necessário recriar usuários nem republicar a Edge Function.

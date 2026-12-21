@@ -14,7 +14,7 @@ export const state = {
     type: '',
     actor: '',
     city: '',
-    cityUF: '',
+    district: '',
     cityExact: false,
     recordReturn: null,
     note: '',

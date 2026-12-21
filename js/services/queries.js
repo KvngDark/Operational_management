@@ -1,9 +1,9 @@
 /** Seletores PostgREST, filtros e intervalos de datas. */
-import { state } from '../core/state.js?v=7.0.1';
+import { state } from '../core/state.js?v=7.0.2';
 
-export const recordSelect = 'id,client_id,supervisor_id,created_by,kind,status,created_at,client:clients!inner(id,name,phone,city,state)';
+export const recordSelect = 'id,client_id,supervisor_id,created_by,kind,status,created_at,client:clients!inner(id,name,phone,city,district)';
 
-export const clientSelect = 'id,name,phone,city,state,assignments:client_assignments(supervisor_id)';
+export const clientSelect = 'id,name,phone,city,district,assignments:client_assignments(supervisor_id)';
 
 export const eventSelect = 'id,record_id,actor_id,actor_name,actor_role,event_type,body,old_status,new_status,created_at,is_visit_report';
 
@@ -57,12 +57,9 @@ export function recordParams({ kind = '', client = '', filters = true, full = fa
         let c = searchValue(state.city);
         if (c)
             p['client.city'] = state.cityExact ? 'ilike.' + c : 'ilike.*' + c + '*';
-        let uf = state.cityUF.trim().toUpperCase();
-        if (uf) {
-            if (!/^[A-Z]{2}$/.test(uf))
-                throw Error('Informe a UF com duas letras ou deixe em branco.');
-            p['client.state'] = 'eq.' + uf;
-        }
+        const district = searchValue(state.district);
+        if (district)
+            p['client.district'] = 'ilike.*' + district + '*';
     }
     return p;
 }
