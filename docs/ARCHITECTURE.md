@@ -62,3 +62,8 @@ O painel individual conta atendimentos atribuídos ou criados pela pessoa, sem d
 
 ## 6.3.2 — Clientes administrativos
 `js/admin/clients.js` renderiza a carteira e a ficha. `js/admin/service.js` usa `go632_clients` e `go632_client` (25 itens + 1 para paginação). Endereço/e-mail passam por `go4_address`. A ficha do supervisor reutiliza `js/views/clients.js`, com consulta filtrada pelo próprio supervisor e regras RLS existentes.
+
+
+## 7.0.3 — Agendamentos
+
+O campo nullable records.scheduled_at (timestamptz) armazena a data/hora marcada. A RPC go703_create_record converte o horário local de Brasília; go703_reschedule registra alterações em record_events atomicamente. created_at e closed_at continuam independentes. As RPCs administrativas e go70_bootstrap acrescentam a projeção de scheduled_at.

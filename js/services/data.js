@@ -1,12 +1,12 @@
 /** Consultas, transformação de dados, relatórios e operações de registros. */
-import { SIZE, SUMMARY_TTL, TEST_PREFIX } from '../config.js?v=7.0.2';
-import { markTiming } from '../core/navigation.js?v=7.0.2';
-import { canChangeRecordStatus, canExecuteRecord, canReturnPending, name } from '../core/permissions.js?v=7.0.2';
-import { state } from '../core/state.js?v=7.0.2';
-import { getRows, pageRows, rpc } from './api.js?v=7.0.2';
-import { ensureToken } from './auth.js?v=7.0.2';
-import { addSearch, clientSelect, dayEnd, dayStart, eventParams, recordParams } from './queries.js?v=7.0.2';
-import { date, kinds, statuses } from '../utils/formatters.js?v=7.0.2';
+import { SIZE, SUMMARY_TTL, TEST_PREFIX } from '../config.js?v=7.0.3';
+import { markTiming } from '../core/navigation.js?v=7.0.3';
+import { canChangeRecordStatus, canExecuteRecord, canReturnPending, canScheduleRecord, name } from '../core/permissions.js?v=7.0.3';
+import { state } from '../core/state.js?v=7.0.3';
+import { getRows, pageRows, rpc } from './api.js?v=7.0.3';
+import { ensureToken } from './auth.js?v=7.0.3';
+import { addSearch, clientSelect, dayEnd, dayStart, eventParams, recordParams } from './queries.js?v=7.0.3';
+import { date, kinds, statuses, scheduledDate, localSchedule } from '../utils/formatters.js?v=7.0.3';
 
 export function mapClient(c) {
     return { ...c, supervisors: (c.assignments || []).map(a => a.supervisor_id), supervisor: c.assignments?.[0]?.supervisor_id };
@@ -15,7 +15,7 @@ export function mapClient(c) {
 export function mapRecord(r) {
     if (r.client)
         state.clientMap.set(r.client_id, { ...state.clientMap.get(r.client_id), ...r.client });
-    return { id: r.id, client: r.client_id, supervisor: r.supervisor_id, author: r.created_by, kind: r.kind, status: r.status, created: r.created_at, description: r.description, events: [] };
+    return { id: r.id, client: r.client_id, supervisor: r.supervisor_id, author: r.created_by, kind: r.kind, status: r.status, created: r.created_at, scheduled: r.scheduled_at ?? null, description: r.description, events: [] };
 }
 
 export function mapEvent(e) {
@@ -128,6 +128,15 @@ export async function returnPending(id, reason) {
     await refreshRecordEvents(id);
 }
 
+export async function rescheduleRecord(id, day, time) {
+    const r = state.data.records.find(r => r.id === id);
+    if (!canScheduleRecord(r)) throw Error('Sem permissão para reagendar este atendimento.');
+    if (!state.clientMap.get(r.client)?.name.startsWith(TEST_PREFIX)) throw Error('Altere somente registros de clientes de teste.');
+    await rpc('go703_reschedule', { p_record: id, p_scheduled_local: localSchedule(day, time) });
+    state.offsets.events = 0;
+    await refreshRecordEvents(id);
+}
+
 async function refreshRecordEvents(id) {
     let t = performance.now(), n = state.calls;
     let [fresh, raw] = await Promise.all([readRecord(id), pageRows('record_events', eventParams(id), state.offsets.events)]);
@@ -142,11 +151,11 @@ async function refreshRecordEvents(id) {
 export async function exportCsv() {
     await ensureToken();
     const p = recordParams();
-    let all = [['Cliente', 'Tipo', 'Cidade', 'Bairro', 'Supervisor', 'Status', 'Data']], off = 0;
+    let all = [['Cliente', 'Tipo', 'Cidade', 'Bairro', 'Supervisor', 'Status', 'Agendado para (horário de Brasília)', 'Criado em']], off = 0;
     for (; ;) {
         let rows = await getRows('records', { ...p, limit: 500, offset: off });
         for (let r of rows)
-            all.push([r.client?.name, kinds[r.kind], r.client?.city, r.client?.district, name(r.supervisor_id), statuses[r.status], date(r.created_at)]);
+            all.push([r.client?.name, kinds[r.kind], r.client?.city, r.client?.district, name(r.supervisor_id), statuses[r.status], r.kind === 'atendimento' ? scheduledDate(r.scheduled_at) : '—', date(r.created_at)]);
         off += rows.length;
         if (rows.length < 500)
             break;

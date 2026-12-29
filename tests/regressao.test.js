@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { state } from '../js/core/state.js?v=7.0.2';
-import { isOps, allowedPage, canExecuteRecord, canChangeRecordStatus, canReturnPending } from '../js/core/permissions.js?v=7.0.2';
-import { esc } from '../js/utils/formatters.js?v=7.0.2';
-import { recordParams, eventParams, dayStart, dayEnd, searchValue } from '../js/services/queries.js?v=7.0.2';
-import { acceptSession, clearSession } from '../js/services/auth.js?v=7.0.2';
-import { loadProfiles, paged, saveEvent, returnPending } from '../js/services/data.js?v=7.0.2';
-import { go } from '../js/core/navigation.js?v=7.0.2';
-import { renderLogin } from '../js/views/layout.js?v=7.0.2';
-import { registerActions } from '../js/core/actions.js?v=7.0.2';
+import { state } from '../js/core/state.js?v=7.0.3';
+import { isOps, allowedPage, canExecuteRecord, canChangeRecordStatus, canReturnPending, canScheduleRecord } from '../js/core/permissions.js?v=7.0.3';
+import { esc, scheduledDate, scheduleFields, localSchedule } from '../js/utils/formatters.js?v=7.0.3';
+import { recordParams, eventParams, dayStart, dayEnd, searchValue } from '../js/services/queries.js?v=7.0.3';
+import { acceptSession, clearSession } from '../js/services/auth.js?v=7.0.3';
+import { loadProfiles, paged, saveEvent, returnPending, rescheduleRecord } from '../js/services/data.js?v=7.0.3';
+import { go } from '../js/core/navigation.js?v=7.0.3';
+import { renderLogin } from '../js/views/layout.js?v=7.0.3';
+import { registerActions } from '../js/core/actions.js?v=7.0.3';
 
 const root = { innerHTML: '', listeners: {}, addEventListener(name, fn) { this.listeners[name] = fn; } };
 globalThis.document = {
@@ -42,6 +42,19 @@ globalThis.fetch = async (url, options) => {
   else if (u.pathname.endsWith('/records')) data = u.searchParams.get('kind') === 'eq.ocorrencia' ? [] : [record];
   else if (u.pathname.endsWith('/clients')) data = [client];
   else if (u.pathname.endsWith('/record_events')) data = events;
+  else if (u.pathname.endsWith('/go703_create_record')) {
+    const body = JSON.parse(options.body);
+    assert.equal(state.user, 'op');
+    record.kind = body.p_kind;
+    record.scheduled_at = body.p_scheduled_local ? new Date(body.p_scheduled_local + '-03:00').toISOString() : null;
+    data = record.id;
+  } else if (u.pathname.endsWith('/go703_reschedule')) {
+    const body = JSON.parse(options.body);
+    assert.equal(state.user,'op');
+    record.scheduled_at = new Date(body.p_scheduled_local + '-03:00').toISOString();
+    events.push({id:'schedule',record_id:record.id,actor_id:'op',actor_name:'Operacional fictício',actor_role:'operacional',event_type:'observacao',body:'Agendamento alterado',created_at:record.created_at});
+    data = null;
+  }
   else if (u.pathname.endsWith('/go51_return_pending')) {
     const body = JSON.parse(options.body);
     assert.equal(body.p_record, 'r1');
@@ -335,4 +348,80 @@ test('Cadastro e edição: cidade/bairro obrigatórios, UF interna somente no ca
     body=JSON.parse(calls.findLast(c=>c.path.endsWith('/clients')&&c.method==='PATCH').body);
     assert.equal(body.city,'Itaguaí');assert.equal(body.district,'Centro');assert.equal('state' in body,false);
   }finally{globalThis.FormData=originalFormData;clearSession();}
+});
+
+test('Agendamento: validação de data/hora, conversão e preenchimento no horário de Brasília', () => {
+  assert.equal(localSchedule('2027-01-05','08:30'),'2027-01-05T08:30:00');
+  assert.throws(()=>localSchedule('2027-02-29','08:30'),/válidas/);
+  assert.throws(()=>localSchedule('2027-01-05',''),/data e a hora/);
+  assert.throws(()=>localSchedule('2027-01-05','24:00'),/data e a hora/);
+  assert.equal(scheduledDate(null),'Não agendado');
+  assert.match(scheduledDate('2027-01-05T11:30:00Z'),/05\/01\/2027.*08:30/);
+  assert.deepEqual(scheduleFields('2027-01-06T02:00:00Z'),{scheduleDate:'2027-01-05',scheduleTime:'23:00'});
+  assert.deepEqual(scheduleFields(null),{scheduleDate:'',scheduleTime:''});
+});
+
+test('Atendimentos filtram por agendamento e relatórios/ocorrências mantêm criação', () => {
+  Object.assign(state,{from:'2027-01-05',to:'2027-01-06',type:'',city:'',district:'',query:'',actor:'',supervisor:'',status:''});
+  const appointment = recordParams({kind:'atendimento'});
+  assert.match(appointment.select,/scheduled_at/);
+  assert.equal(appointment.and,'(scheduled_at.gte.2027-01-05T03:00:00.000Z,scheduled_at.lt.2027-01-07T03:00:00.000Z)');
+  assert.match(appointment.order,/^scheduled_at.asc.nullslast/);
+  for(const p of [recordParams(),recordParams({kind:'ocorrencia'})]) assert.match(p.and,/created_at.gte/);
+  assert.match(recordParams({kind:'atendimento',filters:false}).order,/^created_at.desc/);
+  state.from=state.to='';
+});
+
+test('Operacional cria atendimento com data/hora obrigatórios, reagenda e preserva a data de criação; supervisor apenas consulta',async()=>{
+  await signIn('op'); await go('atendimento'); registerActions(root);
+  record.kind='atendimento';record.scheduled_at=null; record.status='pendente';events=[];
+  const oldFD=globalThis.FormData;
+  globalThis.FormData=class { constructor(t){return Object.entries(t.fields);} };
+  const settled=async()=>{while(state.busy) await new Promise(resolve=>setImmediate(resolve));};
+  const click=async action=>{root.listeners.click({target:{closest:()=>({dataset:{action},disabled:false})}});await settled();};
+  const submit=async fields=>{root.listeners.submit({preventDefault(){},target:{getAttribute:()=> 'dialog-form',fields}});await settled();};
+  const fields={client:'c1',supervisor:'sup',description:'Atendimento de teste',scheduleDate:'2027-01-05',scheduleTime:'08:30'};
+  try {
+    await click('new:atendimento');
+    assert.match(root.innerHTML,/type="date" name="scheduleDate" required/);
+    assert.match(root.innerHTML,/type="time" name="scheduleTime" required/);
+    let count=calls.filter(c=>c.path.endsWith('/go703_create_record')).length;
+    await submit({...fields,scheduleTime:''});
+    assert.match(root.innerHTML,/Informe a data e a hora/);
+    assert.equal(calls.filter(c=>c.path.endsWith('/go703_create_record')).length,count);
+    assert.match(root.innerHTML,/value="2027-01-05"/);
+    await submit(fields);
+    const create=JSON.parse(calls.findLast(c=>c.path.endsWith('/go703_create_record')).body);
+    assert.equal(create.p_scheduled_local,'2027-01-05T08:30:00');
+    assert.match(root.innerHTML,/05\/01\/2027.*08:30/);
+    assert.equal(state.data.records[0].created,record.created_at);
+    assert.equal(state.data.records[0].scheduled,'2027-01-05T11:30:00.000Z');
+    assert.equal(canScheduleRecord(state.data.records[0]),true);
+    assert.equal(canScheduleRecord({...state.data.records[0],status:'concluido'}),false);
+    await click('reschedule:r1');
+    assert.match(root.innerHTML,/value="08:30"/);
+    assert.match(root.innerHTML,/value="2027-01-05"/);
+    await submit({scheduleDate:'2027-01-06',scheduleTime:'15:15'});
+    assert.match(root.innerHTML,/06\/01\/2027.*15:15/);
+    assert.match(root.innerHTML,/Agendamento alterado/);
+    assert.equal(state.data.records[0].created,record.created_at);
+    await signIn('sup'); await go('atendimento','r1');
+    assert.match(root.innerHTML,/06\/01\/2027.*15:15/);
+    assert.doesNotMatch(root.innerHTML,/reschedule:r1/);
+    assert.equal(canScheduleRecord(state.data.records[0]),false);
+    await assert.rejects(rescheduleRecord('r1','2027-01-07','11:00'),/Sem permissão/);
+    await signIn('op');await go('ocorrencia');await click('new:ocorrencia');
+    assert.doesNotMatch(root.innerHTML,/name="schedule(Date|Time)"/);
+    await submit(fields);
+    assert.equal(JSON.parse(calls.findLast(c=>c.path.endsWith('/go703_create_record')).body).p_scheduled_local,null);
+  } finally {
+    globalThis.FormData=oldFD;clearSession();record.kind='atendimento';record.scheduled_at=null;record.status='pendente';events=[];
+  }
+});
+
+test('Atendimento antigo: não recebe data fictícia e pode ser agendado pelo operacional',async()=>{
+  await signIn('op'); await go('atendimento','r1');
+  assert.match(root.innerHTML,/Não agendado/);
+  assert.match(root.innerHTML,/Definir agendamento/);
+  clearSession();
 });

@@ -22,3 +22,27 @@ export const eventLabel = (type, visitReport = false) => visitReport && type ===
 export const nav = [['dashboard', '▦', 'Visão geral'], ['clientes', '♙', 'Clientes'], ['atendimento', '▤', 'Atendimentos'], ['ocorrencia', '⚑', 'Ocorrências'], ['relatorios', '▥', 'Relatórios'], ['usuarios', '♧', 'Usuários']];
 
 export const roleLabel = r => ({operacional:'Operacional',supervisor:'Supervisor',administrador:'Administrador',superadministrador:'Superadministrador'}[r] || '—');
+
+
+// Horário do atendimento independente do fuso configurado no dispositivo.
+const scheduleTimeZone = 'America/Sao_Paulo';
+const scheduleFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: scheduleTimeZone });
+export function scheduledDate(value) {
+    if (!value || !Number.isFinite(new Date(value).getTime())) return 'Não agendado';
+    return scheduleFormat.format(new Date(value));
+}
+
+export function scheduleFields(value) {
+    if (!value || !Number.isFinite(new Date(value).getTime())) return { scheduleDate: '', scheduleTime: '' };
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: scheduleTimeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(value)).map(({type,value}) => [type,value]));
+    return { scheduleDate: parts.year + '-' + parts.month + '-' + parts.day, scheduleTime: parts.hour + ':' + parts.minute };
+}
+
+export function localSchedule(day, time) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day || '') || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time || ''))
+        throw Error('Informe a data e a hora do atendimento.');
+    const d = new Date(day + 'T' + time + ':00Z');
+    if (!Number.isFinite(d.getTime()) || d.toISOString().slice(0,16) !== day + 'T' + time || day.startsWith('0000'))
+        throw Error('Informe uma data e hora válidas.');
+    return day + 'T' + time + ':00';
+}

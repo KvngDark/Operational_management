@@ -1,4 +1,4 @@
-# Gestão Operacional 7.0.2
+# Gestão Operacional 7.0.3
 
 Aplicação web responsiva para gestão de clientes, atendimentos e ocorrências. A versão 7.0 prioriza a velocidade de login sobre a base 6.5 com identidade visual. Preserva os quatro perfis padrão, relatos opcionais, gráficos e fichas. Cada instalação tem um site e um projeto Supabase próprios, sem `company_id`.
 
@@ -9,6 +9,7 @@ Aplicação web responsiva para gestão de clientes, atendimentos e ocorrências
 
 - Operacional: cadastro e edição de clientes, criação e distribuição de atendimentos, criação de ocorrências, arquivamento com justificativa e relatórios. Nos atendimentos, consulta o histórico sem publicar observações, alterar status ou dar baixa. Nas ocorrências, conserva as ações anteriores.
 - Supervisor: consulta e executa somente os atendimentos atribuídos à sua conta. Pode iniciar, publicar observações, retornar para pendente com motivo obrigatório de até 2000 caracteres e concluir o atendimento com relato opcional de até 12000 caracteres. Relatos novos podem orientar próximas visitas ao mesmo cliente; a consulta não libera o histórico de outros supervisores. Pode abrir a ficha do cliente e consultar os contatos e seus próprios atendimentos relacionados. Não cadastra nem arquiva clientes ou atendimentos.
+- Data e hora obrigatórias para novos atendimentos; reagendamento pelo operacional com histórico; consulta do horário pelos responsáveis autorizados.
 - Pesquisa por cidade e bairro, filtros, paginação de 25 itens e atalho para chamados em aberto na mesma cidade.
 - Sessão em memória, encerramento após 15 minutos de inatividade e consulta autorizada de endereços.
 
@@ -68,7 +69,7 @@ O GitHub Pages deve apontar para a branch `main`, pasta `/ (root)`, com HTTPS ob
 
 Versão de homologação. Foram preservadas as restrições de dados fictícios com prefixo `[TESTE GO]`, inclusive nas operações de cadastro e alteração. A atualização não habilita uso de dados reais. Não publique chaves secretas, senhas, exportações do banco, migrações SQL privadas ou dados de clientes.
 
-Os testes locais com API simulada verificam regressões e o fluxo de login dos quatro perfis. O SQL 24 ainda precisa ser homologado no Supabase; não há resultado de desempenho real nem certificação de produção. Consulte o roteiro de homologação antes de usar dados reais.
+Os testes locais com API simulada verificam regressões e o fluxo de login dos quatro perfis. O SQL 30 ainda precisa ser homologado no Supabase; não há resultado de desempenho real nem certificação de produção. Consulte o roteiro de homologação antes de usar dados reais.
 
 ## Correção 6.3.1
 
@@ -103,3 +104,12 @@ O administrador continua responsável pela identidade visual (cores, nome, logot
 Antes de publicar, execute 26_cidade_bairro.sql e 26B_verificar_cidade_bairro.sql do pacote privado. A UF existente continua no banco por compatibilidade, sem aparecer na interface. Cadastros novos recebem o valor padrão interno; editar clientes não altera a UF antiga. Bairro passa a integrar somente as consultas de localização autorizadas; os demais campos de endereço permanecem protegidos.
 
 O botão sol/lua troca a aparência sem consultar o banco. Cada abertura da página inicia conforme o dispositivo; a escolha manual dura até recarregar a página. O fluxo de login conserva as duas chamadas normais e exibe códigos de erro por etapa. Em caso de falha, envie o código e o perfil ao suporte, sem enviar senha ou token. Não é necessário recriar usuários nem republicar a Edge Function.
+
+
+## Atualização 7.0.3 — Agendamentos
+
+Antes de publicar, aplique o SQL privado 30_agendamentos_data_hora.sql e depois 30B_verificar_agendamentos.sql. A atualização mantém todos os clientes, usuários, ocorrências e atendimentos existentes. Não execute novamente a carga de clientes fictícios. A versão anterior do site não consegue criar novos atendimentos após a migração; atualize todos os arquivos do site logo em seguida.
+
+O Operacional inclui data e hora ao criar um atendimento e pode definir ou reagendar o horário enquanto estiver pendente ou em andamento. A alteração fica na linha do tempo, com autor, data anterior e nova. O Supervisor e o Administrador consultam o horário sem modificá-lo; a execução dos atendimentos pelo Supervisor e das ocorrências pelo Operacional continua igual. Atendimentos antigos aparecem como Não agendado. O horário é convertido no banco para timestamptz e exibido no horário de Brasília.
+
+A tela Atendimentos filtra e ordena por data agendada (crescente, sem data no final); os painéis de registros recentes e as métricas continuam usando as datas de criação e conclusão. O CSV traz tanto o agendamento quanto a criação. Não há bloqueio automático de horários coincidentes. Não é preciso republicar a Edge Function.

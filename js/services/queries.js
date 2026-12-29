@@ -1,7 +1,7 @@
 /** Seletores PostgREST, filtros e intervalos de datas. */
-import { state } from '../core/state.js?v=7.0.2';
+import { state } from '../core/state.js?v=7.0.3';
 
-export const recordSelect = 'id,client_id,supervisor_id,created_by,kind,status,created_at,client:clients!inner(id,name,phone,city,district)';
+export const recordSelect = 'id,client_id,supervisor_id,created_by,kind,status,created_at,scheduled_at,client:clients!inner(id,name,phone,city,district)';
 
 export const clientSelect = 'id,name,phone,city,district,assignments:client_assignments(supervisor_id)';
 
@@ -41,6 +41,7 @@ export function recordParams({ kind = '', client = '', filters = true, full = fa
     let p = { select: recordSelect + (full ? ',description' : ''), order: 'created_at.desc,id.desc' };
     if (kind)
         p.kind = 'eq.' + kind;
+    if (filters && kind === 'atendimento') p.order = 'scheduled_at.asc.nullslast,created_at.desc,id.desc';
     if (client)
         p.client_id = 'eq.' + client;
     if (filters) {
@@ -52,7 +53,7 @@ export function recordParams({ kind = '', client = '', filters = true, full = fa
             p.supervisor_id = 'eq.' + state.supervisor;
         if (state.actor)
             p.created_by = 'eq.' + state.actor;
-        applyDates(p, 'created_at');
+        applyDates(p, kind === 'atendimento' ? 'scheduled_at' : 'created_at');
         addSearch(p, state.query, 'client.');
         let c = searchValue(state.city);
         if (c)

@@ -1,16 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { state } from '../js/core/state.js?v=7.0.2';
-import { allowedPage,isAdmin,isSuperAdmin,isOps } from '../js/core/permissions.js?v=7.0.2';
-import { go,loadView } from '../js/core/navigation.js?v=7.0.2';
-import { clearSession,acceptSession } from '../js/services/auth.js?v=7.0.2';
-import { loadProfiles } from '../js/services/data.js?v=7.0.2';
-import { loadAdminView } from '../js/admin/service.js?v=7.0.2';
-import { registerActions } from '../js/core/actions.js?v=7.0.2';
+import { state } from '../js/core/state.js?v=7.0.3';
+import { allowedPage,isAdmin,isSuperAdmin,isOps } from '../js/core/permissions.js?v=7.0.3';
+import { go,loadView } from '../js/core/navigation.js?v=7.0.3';
+import { clearSession,acceptSession } from '../js/services/auth.js?v=7.0.3';
+import { loadProfiles } from '../js/services/data.js?v=7.0.3';
+import { loadAdminView } from '../js/admin/service.js?v=7.0.3';
+import { registerActions } from '../js/core/actions.js?v=7.0.3';
 const root={innerHTML:'',listeners:{},addEventListener(name,fn){this.listeners[name]=fn;}};
 globalThis.document={querySelector:()=>root,querySelectorAll:()=>[],createElement:()=>({remove(){}}),body:{append(){}}};
 const people=[{id:'a',name:'Admin',role:'administrador',active:true},{id:'s',name:'Técnico <teste>',role:'supervisor',active:true},{id:'o',name:'Operacional',role:'operacional',active:true},{id:'super',name:'Proprietário',role:'superadministrador',active:true}];
-const row={id:'r',status:'pendente',created_at:'2026-12-01T09:00:00Z',client_name:'Cliente fictício',city:'Itaguaí',district:'Centro',supervisor_name:'Técnico',author_name:'Operacional'};
+const row={id:'r',status:'pendente',created_at:'2026-12-01T09:00:00Z',scheduled_at:'2027-01-05T11:30:00Z',client_name:'Cliente fictício',city:'Itaguaí',district:'Centro',supervisor_name:'Técnico',author_name:'Operacional'};
 const customer={id:'c1',name:'Cliente <teste>',phone:'(00) 00000-0000',city:'Itaguaí',district:'Centro',created_at:row.created_at,creator_name:'Operacional',creator_role:'operacional'};
 let addressDenied=false;
 const calls=[];
@@ -100,4 +100,15 @@ test('Atalhos de cadastro abrem o formulário correto nos dois painéis',async()
 test('Clientes administrativos inacessíveis aos demais papéis',async()=>{
   for(const id of ['super','s','o']){await signIn(id);assert.equal(allowedPage('admin-clientes'),false);await assert.rejects(go('admin-clientes'),/Sem permissão/);}
   clearSession();
+});
+
+test('Admin e ficha de cliente exibem horário agendado, sem botão de edição',async()=>{
+ await signIn('a');
+ for(const [page,detail] of [['dashboard',''],['usuarios','s'],['admin-clientes','c1'],['admin-detalhe','r']]){
+  await go(page,detail);
+  assert.match(root.innerHTML,/Agendado para/);
+  assert.match(root.innerHTML,/05\/01\/2027.*08:30/);
+  assert.doesNotMatch(root.innerHTML,/data-action="reschedule:/);
+ }
+ clearSession();
 });

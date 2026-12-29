@@ -1,3 +1,11 @@
+# 7.0.3 — Data e hora dos agendamentos
+
+- Data e hora obrigatórias para novos atendimentos, independentes da criação do registro. Ocorrências não exigem agendamento.
+- Reagendamento de atendimentos abertos pelo Operacional, com evento de histórico e validação no banco.
+- Horário de Brasília na listagem, painel, ficha de cliente, painel administrativo, detalhe e CSV; filtros por data agendada em Atendimentos.
+- Registros antigos sem horário permanecem intactos. Login conserva duas chamadas e os perfis conservam suas permissões.
+- 51 testes automatizados aprovados com API/DOM simulados (inclusive com fuso do dispositivo diferente). SQL não executado no Supabase real; sem teste visual em navegador.
+
 # 7.0.2 — Cidade e bairro, tema e diagnóstico de login
 
 - Cadastro, fichas, listagens e filtros exibem cidade/bairro; UF permanece somente no banco, sem apagar dados antigos.

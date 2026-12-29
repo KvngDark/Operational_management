@@ -117,3 +117,6 @@
         display: none !important;
     }
 }
+
+.schedule-info { display:flex; flex-direction:column; gap:4px; margin:0 0 14px; }
+.schedule-info strong { font-size:1.15rem; }

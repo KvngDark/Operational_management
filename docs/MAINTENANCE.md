@@ -58,3 +58,8 @@ Para mudar o cadastro, use `js/admin/accounts.js` e o formulário em `js/admin/v
 ## 6.3.3
 
 Regras visuais de execução ficam em js/core/permissions.js; formulários e eventos em js/views/records.js, js/views/dialogs.js e js/core/actions.js; persistência em js/services/data.js. Ao mudar permissões, atualize também a função SQL add_record_event e seus testes.
+
+
+## 7.0.3 — Agendamentos
+
+Para atualizar uma instalação 7.0.2, faça backup, execute 30 e 30B no SQL Editor, publique o site inteiro e teste cada perfil. Não remova scheduled_at para retornar ao front-end anterior: isso perderia os horários registrados. O site antigo só pode criar ocorrências enquanto a migração estiver instalada.

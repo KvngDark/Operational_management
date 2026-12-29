@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loginAndLoad } from '../js/core/startup.js?v=7.0.2';
-import { clearSession } from '../js/services/auth.js?v=7.0.2';
-import { state } from '../js/core/state.js?v=7.0.2';
-import { allowedPage } from '../js/core/permissions.js?v=7.0.2';
+import { loginAndLoad } from '../js/core/startup.js?v=7.0.3';
+import { clearSession } from '../js/services/auth.js?v=7.0.3';
+import { state } from '../js/core/state.js?v=7.0.3';
+import { allowedPage } from '../js/core/permissions.js?v=7.0.3';
 const root={innerHTML:''};
 globalThis.document={querySelector:()=>root,querySelectorAll:()=>[]};
 const people=['operacional','supervisor','administrador','superadministrador'].map(role=>({id:role,name:role,role,active:true}));
-const raw={id:'r1',client_id:'c1',supervisor_id:'supervisor',created_by:'operacional',kind:'atendimento',status:'pendente',created_at:'2026-12-14T10:00:00Z',client:{id:'c1',name:'Cliente fictício',phone:'000',city:'Itaguaí',district:'Centro'}};
-const adminRow={id:raw.id,status:raw.status,created_at:raw.created_at,client_name:'Cliente fictício',city:'Itaguaí',district:'Centro',supervisor_name:'Supervisor',author_name:'Operacional'};
+const raw={id:'r1',client_id:'c1',supervisor_id:'supervisor',created_by:'operacional',kind:'atendimento',status:'pendente',created_at:'2026-12-14T10:00:00Z',scheduled_at:'2027-01-05T11:30:00Z',client:{id:'c1',name:'Cliente fictício',phone:'000',city:'Itaguaí',district:'Centro'}};
+const adminRow={id:raw.id,status:raw.status,created_at:raw.created_at,scheduled_at:raw.scheduled_at,client_name:'Cliente fictício',city:'Itaguaí',district:'Centro',supervisor_name:'Supervisor',author_name:'Operacional'};
 let role, mode='normal'; const calls=[];
 globalThis.fetch=async(url,opts)=>{
   const path=new URL(url).pathname; calls.push({path,authorization:opts.headers.Authorization});
@@ -37,7 +37,7 @@ for(const [r,title] of [['operacional','Visão geral da operação'],['superviso
     assert.match(state.loginTiming,/2 requisição/);assert.match(root.innerHTML,/Desempenho do login/);assert.match(root.innerHTML,/id="personal-theme"/);
     assert.equal(allowedPage('admin-clientes'),r==='administrador');
     if(r==='superadministrador') assert.doesNotMatch(root.innerHTML,/Cliente fictício/);
-    else assert.match(root.innerHTML,/Cliente fictício/);
+    else { assert.match(root.innerHTML,/Cliente fictício/); assert.match(root.innerHTML,/05\/01\/2027.*08:30/); }
   }finally{clearSession();}
   assert.equal(state.loginTiming,'');assert.equal(state.data.people.length,0);
 });

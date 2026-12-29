@@ -1,19 +1,19 @@
-import { currentTheme, setThemeMode } from '../branding/theme.js?v=7.0.2';
-import { loginAndLoad } from './startup.js?v=7.0.2';
-import { saveBranding, loadBranding } from '../branding/service.js?v=7.0.2';
-import { formBranding, previewBranding, resetBrandForm } from '../branding/views.js?v=7.0.2';
+import { currentTheme, setThemeMode } from '../branding/theme.js?v=7.0.3';
+import { loginAndLoad } from './startup.js?v=7.0.3';
+import { saveBranding, loadBranding } from '../branding/service.js?v=7.0.3';
+import { formBranding, previewBranding, resetBrandForm } from '../branding/views.js?v=7.0.3';
 /** Controladores de eventos da interface e submissão dos formulários. */
-import { createAccount, updateAccount, canEditAccount } from '../admin/accounts.js?v=7.0.2';
-import { SIZE, TEST_PREFIX } from '../config.js?v=7.0.2';
-import { go, loadView, refreshList } from './navigation.js?v=7.0.2';
-import { canChangeRecordStatus, canExecuteRecord, canReturnPending, isOps, isAdmin, isManagement, me } from './permissions.js?v=7.0.2';
-import { state } from './state.js?v=7.0.2';
-import { hidePrivate, readPrivate } from '../services/addresses.js?v=7.0.2';
-import { getRows, request, rpc } from '../services/api.js?v=7.0.2';
-import { clearSession, ensureToken, mfa } from '../services/auth.js?v=7.0.2';
-import { exportCsv, lookupClients, readClient, returnPending, saveEvent } from '../services/data.js?v=7.0.2';
-import { $ } from '../utils/formatters.js?v=7.0.2';
-import { render, renderLogin } from '../views/layout.js?v=7.0.2';
+import { createAccount, updateAccount, canEditAccount } from '../admin/accounts.js?v=7.0.3';
+import { SIZE, TEST_PREFIX } from '../config.js?v=7.0.3';
+import { go, loadView, refreshList } from './navigation.js?v=7.0.3';
+import { canChangeRecordStatus, canExecuteRecord, canReturnPending, canScheduleRecord, isOps, isAdmin, isManagement, me } from './permissions.js?v=7.0.3';
+import { state } from './state.js?v=7.0.3';
+import { hidePrivate, readPrivate } from '../services/addresses.js?v=7.0.3';
+import { getRows, request, rpc } from '../services/api.js?v=7.0.3';
+import { clearSession, ensureToken, mfa } from '../services/auth.js?v=7.0.3';
+import { exportCsv, lookupClients, readClient, returnPending, rescheduleRecord, saveEvent } from '../services/data.js?v=7.0.3';
+import { $, localSchedule, scheduleFields } from '../utils/formatters.js?v=7.0.3';
+import { render, renderLogin } from '../views/layout.js?v=7.0.3';
 
 export async function run(fn) {
     if (state.busy)
@@ -54,6 +54,8 @@ export function preserveDraft() {
     state.modal.supervisor = form.elements.supervisor?.value || '';
     state.modal.selected = form.elements.client?.value || '';
     state.modal.search = $('#lookup')?.value || '';
+    state.modal.scheduleDate = form.elements.scheduleDate?.value || '';
+    state.modal.scheduleTime = form.elements.scheduleTime?.value || '';
 }
 
 function handleClick(e) {
@@ -66,7 +68,7 @@ function handleClick(e) {
     if (!b || state.busy || !state.user || b.disabled)
         return;
     let [a, x, y] = b.dataset.action.split(':');
-    if (!isOps() && ['new', 'edit', 'lookup', 'archive-client', 'archive-record', 'csv', 'print', 'benchmark'].includes(a))
+    if (!isOps() && ['new', 'edit', 'lookup', 'archive-client', 'archive-record', 'reschedule', 'csv', 'print', 'benchmark'].includes(a))
         return;
     if (a === 'toggle-theme') {
         setThemeMode(currentTheme() === 'dark' ? 'light' : 'dark');
@@ -163,6 +165,12 @@ function handleClick(e) {
             if (isOps()) await go('clientes', x);
             else if (me()?.role === 'supervisor' && state.data.records.some(r => r.client === x && r.supervisor === state.user)) await go('cliente-ficha', x);
             else throw Error('Cliente não autorizado.');
+        }
+        else if (a === 'reschedule') {
+            const r = state.data.records.find(r => r.id === x);
+            if (!canScheduleRecord(r) || state.detail !== x) throw Error('Sem permissão para reagendar este atendimento.');
+            state.modal = { kind: 'reschedule', id: x, ...scheduleFields(r.scheduled) };
+            render();
         }
         else if (a === 'return-pending') {
             const record = state.data.records.find(r => r.id === x);
@@ -411,6 +419,18 @@ function handleSubmit(e) {
         run(async () => { await loadView(); render(); });
         return;
     }
+    if (id === 'dialog-form' && state.modal?.kind === 'reschedule') {
+        const modal = state.modal;
+        modal.scheduleDate = String(f.scheduleDate || '');
+        modal.scheduleTime = String(f.scheduleTime || '');
+        run(async () => {
+            await rescheduleRecord(modal.id, modal.scheduleDate, modal.scheduleTime);
+            state.modal = null;
+            state.note = 'Agendamento atualizado. Alteração registrada no histórico.';
+            render();
+        });
+        return;
+    }
     if (id === 'dialog-form' && state.modal?.kind === 'return-pending') {
         const modal = state.modal;
         modal.reason = String(f.reason ?? '').trim();
@@ -481,6 +501,7 @@ function handleSubmit(e) {
             state.note = 'Cliente salvo. Escolha o supervisor ao criar o atendimento.';
         }
         else {
+            Object.assign(state.modal, { selected: f.client, supervisor: f.supervisor, description: f.description, scheduleDate: f.scheduleDate, scheduleTime: f.scheduleTime });
             let c = state.modal.choices?.find(c => c.id === f.client);
             if (!c?.name.startsWith(TEST_PREFIX))
                 throw Error('Use apenas clientes de teste.');
@@ -489,7 +510,9 @@ function handleSubmit(e) {
             if (!f.description.trim())
                 throw Error('Informe a descrição.');
             state.summaryCache = null;
-            let kind = state.modal.kind, r = await rpc('create_record', { p_client: f.client, p_supervisor: f.supervisor, p_kind: kind, p_description: f.description.trim() });
+            const kind = state.modal.kind;
+            const scheduled = kind === 'atendimento' ? localSchedule(f.scheduleDate, f.scheduleTime) : null;
+            const r = await rpc('go703_create_record', { p_client: f.client, p_supervisor: f.supervisor, p_kind: kind, p_description: f.description.trim(), p_scheduled_local: scheduled });
             await go(kind, r);
             state.note = 'Registro criado.';
         }

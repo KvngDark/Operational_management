@@ -1,11 +1,11 @@
 /** Login com uma única RPC inicial após a autenticação. Sem persistência de dados. */
-import { SIZE } from '../config.js?v=7.0.2';
-import { state } from './state.js?v=7.0.2';
-import { resetAdmin } from '../admin/service.js?v=7.0.2';
-import { request, rpc } from '../services/api.js?v=7.0.2';
-import { acceptSession, clearSession, resetIdle } from '../services/auth.js?v=7.0.2';
-import { mapRecord, mapEvent } from '../services/data.js?v=7.0.2';
-import { render } from '../views/layout.js?v=7.0.2';
+import { SIZE } from '../config.js?v=7.0.3';
+import { state } from './state.js?v=7.0.3';
+import { resetAdmin } from '../admin/service.js?v=7.0.3';
+import { request, rpc } from '../services/api.js?v=7.0.3';
+import { acceptSession, clearSession, resetIdle } from '../services/auth.js?v=7.0.3';
+import { mapRecord, mapEvent } from '../services/data.js?v=7.0.3';
+import { render } from '../views/layout.js?v=7.0.3';
 
 const roles = ['operacional','supervisor','administrador','superadministrador'];
 const object = v => v && typeof v === 'object' && !Array.isArray(v);

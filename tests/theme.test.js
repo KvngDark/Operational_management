@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createThemeController,initTheme,currentTheme,themeMode,setThemeMode} from '../js/branding/theme.js?v=7.0.2';
-import {applyAppearance,loadBranding,saveBranding} from '../js/branding/service.js?v=7.0.2';
-import {palette,defaults} from '../js/branding/model.js?v=7.0.2';
-import {brandingView} from '../js/branding/views.js?v=7.0.2';
-import {registerActions} from '../js/core/actions.js?v=7.0.2';
-import {state} from '../js/core/state.js?v=7.0.2';
-import {render} from '../js/views/layout.js?v=7.0.2';
+import {createThemeController,initTheme,currentTheme,themeMode,setThemeMode} from '../js/branding/theme.js?v=7.0.3';
+import {applyAppearance,loadBranding,saveBranding} from '../js/branding/service.js?v=7.0.3';
+import {palette,defaults} from '../js/branding/model.js?v=7.0.3';
+import {brandingView} from '../js/branding/views.js?v=7.0.3';
+import {registerActions} from '../js/core/actions.js?v=7.0.3';
+import {state} from '../js/core/state.js?v=7.0.3';
+import {render} from '../js/views/layout.js?v=7.0.3';
 function media(dark=false) {return {matches:dark,listener:null,addEventListener(type,fn){this.listener=fn;},removeEventListener(){this.listener=null;},change(value){this.matches=value;this.listener?.({matches:value});}};}
 function storage() {const map=new Map();return {map,getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};}
 test('Tema automático segue dispositivo e reage a mudanças',()=>{const m=media(true),events=[];const t=createThemeController({media:m,onChange:(...v)=>events.push(v)});assert.equal(t.mode(),'auto');assert.equal(t.resolved(),'dark');m.change(false);assert.deepEqual(events,[['light','auto']]);t.dispose();assert.equal(m.listener,null);});

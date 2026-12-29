@@ -51,3 +51,8 @@ A única informação adicionada ao localStorage é a escolha local de tema (`li
 ## 7.0.2 — Localização e acesso
 
 A alteração exige SELECT apenas de district para authenticated, sob a RLS já existente; demais campos privados continuam protegidos pela consulta autorizada. As RPCs administrativas preservam a validação de papel. O tema é inicializado pelo dispositivo e a escolha manual não é armazenada. Falhas de login apresentam códigos de suporte e encerram a sessão em memória; não há fallback que contorne a autorização.
+
+
+## 7.0.3 — Agendamentos
+
+O horário só pode ser criado/reagendado pelo Operacional ativo usando RPCs com validações de papel, registro e cliente. O Supervisor consulta seus atendimentos via RLS; o Administrador consulta por RPCs já restritas. A RPC antiga não permite criação de atendimentos sem horário. Não são concedidos privilégios de escrita direta ou acesso anônimo.

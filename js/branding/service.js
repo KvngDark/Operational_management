@@ -1,11 +1,11 @@
-import { request, rpc } from '../services/api.js?v=7.0.2';
-import { normalize, defaults, palette } from './model.js?v=7.0.2';
-import { currentTheme } from './theme.js?v=7.0.2';
+import { request, rpc } from '../services/api.js?v=7.0.3';
+import { normalize, defaults, palette } from './model.js?v=7.0.3';
+import { currentTheme } from './theme.js?v=7.0.3';
 export let branding = normalize(defaults);
 export let brandingError = '';
 let revision=0;
 export function logoSrc(b=branding) { return b.logo ? 'data:image/png;base64,'+b.logo : ''; }
-import { icon } from '../views/icons.js?v=7.0.2';
+import { icon } from '../views/icons.js?v=7.0.3';
 export function themeButtonContent() {
     const dark = currentTheme() === 'dark';
     return { label: dark ? 'Ativar tema claro' : 'Ativar tema escuro', icon: icon(dark ? 'sun' : 'moon') };
@@ -32,7 +32,7 @@ export function applyAppearance() {
 export function applyBranding() {
     if (!globalThis.document?.documentElement) return;
     applyAppearance();
-    document.title=branding.system_name+' · Gestão Operacional 7.0.2';
+    document.title=branding.system_name+' · Gestão Operacional 7.0.3';
     for(const node of document.querySelectorAll('[data-brand-name]')) node.textContent=branding.system_name;
     for(const node of document.querySelectorAll('[data-brand-company]')) node.textContent=branding.company_name;
     for(const node of document.querySelectorAll('[data-brand-login]')) node.textContent=branding.login_title;

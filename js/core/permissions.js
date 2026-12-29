@@ -1,5 +1,5 @@
 /** Permissões de apresentação e seletores de dados. A autorização real pertence ao Supabase. */
-import { state } from './state.js?v=7.0.2';
+import { state } from './state.js?v=7.0.3';
 
 export const me = () => state.data.people.find(p => p.id === state.user);
 
@@ -22,6 +22,10 @@ export function canExecuteRecord(record) {
     if (record.kind === 'atendimento') return person.role === 'supervisor' && record.supervisor === state.user;
     return record.kind === 'ocorrencia' && person.role === 'operacional';
 }
+
+export const canScheduleRecord = record => isOps() && me()?.active === true
+    && record?.kind === 'atendimento' && !record.archived_at && !record.archivedAt
+    && ['pendente','em_andamento'].includes(record.status);
 
 export const canReturnPending = record => canExecuteRecord(record)
     && record.kind === 'atendimento' && record.status === 'em_andamento';

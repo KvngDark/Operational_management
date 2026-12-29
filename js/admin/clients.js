@@ -1,9 +1,9 @@
 /** Consulta de clientes pelo administrador, com contagens no banco e paginação. */
-import { SIZE } from '../config.js?v=7.0.2';
-import { state } from '../core/state.js?v=7.0.2';
-import { date, esc, roleLabel, statuses } from '../utils/formatters.js?v=7.0.2';
-import { addressPanel, btn, empty, heading, panel, pill } from '../views/components.js?v=7.0.2';
-import { statusCharts } from './charts.js?v=7.0.2';
+import { SIZE } from '../config.js?v=7.0.3';
+import { state } from '../core/state.js?v=7.0.3';
+import { date, esc, roleLabel, statuses, scheduledDate } from '../utils/formatters.js?v=7.0.3';
+import { addressPanel, btn, empty, heading, panel, pill } from '../views/components.js?v=7.0.3';
+import { statusCharts } from './charts.js?v=7.0.3';
 
 const cell = value => `<td>${esc(value ?? '—')}</td>`;
 const info = (label,value) => `<div><div class="muted">${esc(label)}</div><strong>${esc(value || 'Não informado')}</strong></div>`;
@@ -20,11 +20,11 @@ function list(a) {
 function detail(a) {
     const c = a.client;
     if (!c) return heading('Ficha do cliente','Consulta administrativa.',btn('Voltar aos clientes','go:admin-clientes'))+empty();
-    const rows = a.records.map(r=>`<tr>${cell(r.supervisor_name)}${cell(r.author_name)}<td>${pill(r.status)}</td>${cell(date(r.created_at))}${cell(r.closed_at?date(r.closed_at):'—')}<td>${btn('Abrir atendimento','admin-record:'+r.id)}</td></tr>`);
+    const rows = a.records.map(r=>`<tr>${cell(r.supervisor_name)}${cell(r.author_name)}<td>${pill(r.status)}</td>${cell(scheduledDate(r.scheduled_at))}${cell(date(r.created_at))}${cell(r.closed_at?date(r.closed_at):'—')}<td>${btn('Abrir atendimento','admin-record:'+r.id)}</td></tr>`);
     return heading(c.name,'Ficha do cliente · consulta administrativa',btn('Voltar aos clientes','go:admin-clientes')) +
         panel('Dados cadastrais e contatos',`<div class="panelbody formgrid">${info('Telefone',c.phone)}${info('Cadastrado por',c.creator_name)}${info('Função atual do responsável',roleLabel(c.creator_role))}${info('Data do cadastro',date(c.created_at))}${info('Cidade / Bairro',[c.city,c.district].filter(Boolean).join(' / '))}</div>`+addressPanel(c)) +
         statusCharts(a.summary,a.status) +
-        panel('Atendimentos deste cliente',`<div class="admin-filters"><label class="field">Status<select id="admin-status"><option value="">Todos</option>${Object.entries(statuses).map(([v,l])=>`<option value="${v}" ${a.status===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>${btn('Limpar filtro','admin-status:todos')}</div>${table(['Supervisor','Criado por','Status','Criado em','Concluído em','Ação'],rows)}${pagination(a)}`);
+        panel('Atendimentos deste cliente',`<div class="admin-filters"><label class="field">Status<select id="admin-status"><option value="">Todos</option>${Object.entries(statuses).map(([v,l])=>`<option value="${v}" ${a.status===v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>${btn('Limpar filtro','admin-status:todos')}</div>${table(['Supervisor','Criado por','Status','Agendado para','Criado em','Concluído em','Ação'],rows)}${pagination(a)}`);
 }
 export function adminClients() {
     const a=state.admin;

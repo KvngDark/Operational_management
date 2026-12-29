@@ -1,13 +1,13 @@
 /** Componentes reutilizáveis de interface. */
-import { SIZE } from '../config.js?v=7.0.2';
-import { clientName, isOps, name } from '../core/permissions.js?v=7.0.2';
-import { state } from '../core/state.js?v=7.0.2';
-import { date, esc, kinds, eventLabel, statuses } from '../utils/formatters.js?v=7.0.2';
-import { icon } from './icons.js?v=7.0.2';
+import { SIZE } from '../config.js?v=7.0.3';
+import { clientName, isOps, name } from '../core/permissions.js?v=7.0.3';
+import { state } from '../core/state.js?v=7.0.3';
+import { date, esc, kinds, eventLabel, statuses, scheduledDate } from '../utils/formatters.js?v=7.0.3';
+import { icon } from './icons.js?v=7.0.3';
 
 export const pill = s => `<span class="pill ${esc(s)}">${esc(statuses[s])}</span>`;
 
-export const btn = (txt, act, primary = false) => `<button class="btn ${primary ? 'primary' : ''}" data-action="${esc(act)}">${esc(txt)}</button>`;
+export const btn = (txt, act, primary = false) => `<button type="button" class="btn ${primary ? 'primary' : ''}" data-action="${esc(act)}">${esc(txt)}</button>`;
 
 export const panel = (title, body, action = '') => `<section class="panel"><div class="panelhead"><h2>${esc(title)}</h2>${action}</div>${body}</section>`;
 
@@ -21,7 +21,8 @@ export function cityLabel(id) {
 }
 
 export function table(rs, compact = false) {
-    return rs.length ? `<div class="tablewrap"><table><thead><tr><th>Cliente</th>${compact ? '' : '<th>Tipo</th>'}<th>Cidade / Bairro</th><th>Supervisor</th><th>Status</th><th>Data</th><th>Ação</th></tr></thead><tbody>${rs.map(r => `<tr><td class="person">${esc(clientName(r.client))}</td>${compact ? '' : `<td>${kinds[r.kind]}</td>`}<td>${esc(cityLabel(r.client))}</td><td>${esc(name(r.supervisor))}</td><td>${pill(r.status)}</td><td class="muted">${date(r.created)}</td><td>${btn('Abrir ↗', 'record:' + r.id)}</td></tr>`).join('')}</tbody></table></div>` : empty();
+    const showSchedule = !compact || rs.some(r => r.kind === 'atendimento');
+    return rs.length ? `<div class="tablewrap"><table><thead><tr><th>Cliente</th>${compact ? '' : '<th>Tipo</th>'}<th>Cidade / Bairro</th><th>Supervisor</th><th>Status</th>${showSchedule ? '<th>Agendado para</th>' : ''}<th>Criado em</th><th>Ação</th></tr></thead><tbody>${rs.map(r => `<tr><td class="person">${esc(clientName(r.client))}</td>${compact ? '' : `<td>${kinds[r.kind]}</td>`}<td>${esc(cityLabel(r.client))}</td><td>${esc(name(r.supervisor))}</td><td>${pill(r.status)}</td>${showSchedule ? `<td>${esc(r.kind === 'atendimento' ? scheduledDate(r.scheduled) : '—')}</td>` : ''}<td class="muted">${date(r.created)}</td><td>${btn('Abrir ↗', 'record:' + r.id)}</td></tr>`).join('')}</tbody></table></div>` : empty();
 }
 
 export function pager(key, items, has) {
@@ -50,7 +51,7 @@ export function control(id, l, val, opts) {
 }
 
 export function filterbar(report = false) {
-    return `<div class="filters">${report ? '' : control('query', 'Pesquisar', state.query) + control('city', state.cityExact ? 'Cidade do cliente (exata)' : 'Cidade do cliente', state.city) + control('district', 'Bairro (opcional)', state.district) + btn('Buscar', 'search')}${isOps() ? control('supervisor', 'Supervisor', state.supervisor, [['', 'Todos'], ...state.data.people.filter(p => p.role === 'supervisor').map(p => [p.id, p.name])]) : ''}${control('status', 'Status', state.status, [['', 'Todos'], ...(!report ? [['aberto', 'Em aberto (pendentes e em andamento)']] : []), ...Object.entries(statuses)])}${report ? control('type', 'Tipo', state.type, [['', 'Todos'], ...Object.entries(kinds)]) + control('actor', 'Usuário', state.actor, [['', 'Todos'], ...state.data.people.map(p => [p.id, p.name])]) : ''}${control('from', 'De', state.from)}${control('to', 'Até', state.to)}${btn('Limpar', 'clear')}</div>`;
+    return `<div class="filters">${report ? '' : control('query', 'Pesquisar', state.query) + control('city', state.cityExact ? 'Cidade do cliente (exata)' : 'Cidade do cliente', state.city) + control('district', 'Bairro (opcional)', state.district) + btn('Buscar', 'search')}${isOps() ? control('supervisor', 'Supervisor', state.supervisor, [['', 'Todos'], ...state.data.people.filter(p => p.role === 'supervisor').map(p => [p.id, p.name])]) : ''}${control('status', 'Status', state.status, [['', 'Todos'], ...(!report ? [['aberto', 'Em aberto (pendentes e em andamento)']] : []), ...Object.entries(statuses)])}${report ? control('type', 'Tipo', state.type, [['', 'Todos'], ...Object.entries(kinds)]) + control('actor', 'Usuário', state.actor, [['', 'Todos'], ...state.data.people.map(p => [p.id, p.name])]) : ''}${control('from', !report && state.page === 'atendimento' ? 'Agendado de' : report ? 'De' : 'Criado de', state.from)}${control('to', !report && state.page === 'atendimento' ? 'Agendado até' : report ? 'Até' : 'Criado até', state.to)}${btn('Limpar', 'clear')}</div>`;
 }
 
 export function addressPanel(c) {
